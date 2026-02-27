@@ -6,6 +6,8 @@ meals. The system enables practical and informed meal planning for individuals a
 families.
 
 Project initialized
+addgit add README.md
+
 # Node Project Setup
 
 Please refer to the [sample project setup instructions here](https://www.students.cs.ubc.ca/~cs-304/resources/javascript-oracle-resources/node-setup.html#remote-deploy-item) for more in-depth instructions.
