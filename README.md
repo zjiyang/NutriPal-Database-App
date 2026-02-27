@@ -1,3 +1,6 @@
+# NutriPal
+
+
 Project initialized
 # Node Project Setup
 
