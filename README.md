@@ -1,5 +1,5 @@
 
-update
+update2
 # NutriPal
 This project is a healthy meal planning system that helps users create meals based on
 nutrition, dietary preferences, and allergies. It tracks ingredients, nutrients, and recipes
