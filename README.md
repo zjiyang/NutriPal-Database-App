@@ -1,5 +1,9 @@
 # NutriPal
-
+This project is a healthy meal planning system that helps users create meals based on
+nutrition, dietary preferences, and allergies. It tracks ingredients, nutrients, and recipes
+designed by dietitians, and supports special health categories such as vegan and children’s
+meals. The system enables practical and informed meal planning for individuals and
+families.
 
 Project initialized
 # Node Project Setup
