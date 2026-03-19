@@ -161,7 +161,26 @@ async function countDemotable() {
 // 🧠 ESTHER'S SECTION: 
 // ==========================================================
 
+async function searchIngredientByNutrient(nutrientName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `
+            SELECT I.name
+            FROM Nutrient N
+            JOIN IngredientContainsNutrient ICN 
+                ON N.nutrient_id = ICN.nutrient_id
+            JOIN Ingredient I 
+                ON ICN.ingredient_id = I.ingredient_id
+            WHERE LOWER(N.nutrient_name) = LOWER(:nutrientName)
+            `,
+            [nutrientName]
+        );
 
+        return result.rows;
+    }).catch(() => {
+        return null;
+    });
+}
 
 
 
@@ -180,7 +199,7 @@ module.exports = {
     // --- Dali's Exports ---
     
     // --- Esther's Exports ---
-    
+    searchIngredientByNutrient,
 };
 
 
