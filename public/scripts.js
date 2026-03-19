@@ -165,10 +165,62 @@ window.onload = function() {
     document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
     document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
+
+    document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
 };
 
 // General function to refresh the displayed table data. 
 // You can invoke this after any table-modifying operation to keep consistency.
 function fetchTableData() {
     fetchAndDisplayUsers();
+}
+
+// ==========================================================
+// 🚀 JIYANG'S SECTION
+// ==========================================================
+
+
+
+// ==========================================================
+// 🎨 DALI'S SECTION
+// ==========================================================
+
+
+
+// ==========================================================
+// 🧠 ESTHER'S SECTION
+// ==========================================================
+async function searchByNutrient(event) {
+    event.preventDefault();
+
+    const nutrient = document.getElementById('nutrientInput').value;
+
+    const response = await fetch('/search-ingredient-by-nutrient', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nutrient })
+    });
+
+    const responseData = await response.json();
+    const tableBody = document.querySelector('#nutrientResultTable tbody');
+    const msg = document.getElementById('nutrientResultMsg');
+
+    tableBody.innerHTML = '';
+
+    if (responseData.success) {
+
+        if (responseData.data.length === 0) {
+            msg.textContent = "No matching ingredients.";
+            return;
+        }
+
+        responseData.data.forEach(row => {
+            const tr = tableBody.insertRow();
+            const td = tr.insertCell(0);
+            td.textContent = row[0];
+        });
+        msg.textContent = "Results loaded!";
+    } else {
+        msg.textContent = "No results or error.";
+    }
 }

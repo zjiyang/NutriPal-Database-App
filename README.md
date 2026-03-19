@@ -1,6 +1,7 @@
 
-update2 by Esther
+update2 by Esther 233
 update3 by Jiyang
+update4 by Dali
 # NutriPal
 This project is a healthy meal planning system that helps users create meals based on
 nutrition, dietary preferences, and allergies. It tracks ingredients, nutrients, and recipes
@@ -9,8 +10,7 @@ meals. The system enables practical and informed meal planning for individuals a
 families.
 
 Project initialized
-addgit add README.md
-
+addgit add README
 # Node Project Setup
 
 Please refer to the [sample project setup instructions here](https://www.students.cs.ubc.ca/~cs-304/resources/javascript-oracle-resources/node-setup.html#remote-deploy-item) for more in-depth instructions.

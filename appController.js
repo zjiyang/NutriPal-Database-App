@@ -64,5 +64,35 @@ router.get('/count-demotable', async (req, res) => {
     }
 });
 
+// ==========================================================
+// 🚀 JIYANG'S SECTION: Recipe Management & Filtering Routes
+// ==========================================================
+
+
+
+
+
+// ==========================================================
+// 🎨 DALI'S SECTION: Ingredient & Staff Statistics Routes
+// ==========================================================
+
+
+
+
+
+// ==========================================================
+// 🧠 ESTHER'S SECTION: Advanced Nutrition Analysis Routes
+// ==========================================================
+router.post('/search-ingredient-by-nutrient', async (req, res) => {
+    const { nutrient } = req.body;
+    const result = await appService.searchIngredientByNutrient(nutrient);
+
+    if (result) {
+        res.json({ success: true, data: result });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 
 module.exports = router;

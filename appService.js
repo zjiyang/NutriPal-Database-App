@@ -142,11 +142,64 @@ async function countDemotable() {
     });
 }
 
+// ==========================================================
+// 🚀 JIYANG'S SECTION: 
+// ==========================================================
+
+
+
+
+// ==========================================================
+// 🎨 DALI'S SECTION: 
+// ==========================================================
+
+
+
+
+
+// ==========================================================
+// 🧠 ESTHER'S SECTION: 
+// ==========================================================
+
+async function searchIngredientByNutrient(nutrientName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `
+            SELECT I.name
+            FROM Nutrient N
+            JOIN IngredientContainsNutrient ICN 
+                ON N.nutrient_id = ICN.nutrient_id
+            JOIN Ingredient I 
+                ON ICN.ingredient_id = I.ingredient_id
+            WHERE LOWER(N.nutrient_name) = LOWER(:nutrientName)
+            `,
+            [nutrientName]
+        );
+
+        return result.rows;
+    }).catch(() => {
+        return null;
+    });
+}
+
+
+
+// ==========================================================
+// 📦 MODULE EXPORTS (大家把写好的函数名字统加到这里导出)
+// ==========================================================
 module.exports = {
     testOracleConnection,
     fetchDemotableFromDb,
     initiateDemotable, 
     insertDemotable, 
     updateNameDemotable, 
-    countDemotable
+    countDemotable,
+    // --- Jiyang's Exports ---
+    
+    // --- Dali's Exports ---
+    
+    // --- Esther's Exports ---
+    searchIngredientByNutrient,
 };
+
+

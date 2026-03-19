@@ -8,7 +8,7 @@
     <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
     <link rel="stylesheet" href="styles.css">  
 
-    <title>Database Application</title>
+    <title>NutriPal Database Application</title> 
 </head>
 <body>
     <!-- ===================================================================================== -->
@@ -77,9 +77,47 @@
     <button id="countDemotable"> count </button> <br><br>
     <!-- A placeholder to display the count result. -->
     <div id="countResultMsg"></div> <br>
+    
+    <br><hr><br> 
 
+    <div id="jiyang-section">
+        <h2>Recipe Management (Jiyang)</h2>
+        </div>
+
+    <br><hr><br> 
+
+    <div id="dali-section">
+        <h2>Ingredient & Staff Statistics (Dali)</h2>
+        </div>
+
+    <br><hr><br> 
+
+    <div id="esther-section">
+        <h2>Advanced Nutrition Analysis (Esther)</h2> <!-- code insert beginning -->
+
+        <h3>Find Ingredients by Nutrient</h3>
+        <form id="searchByNutrient">
+            Nutrient: 
+            <input type="text" id="nutrientInput" placeholder="e.g. Vitamin C" required>
+            <br><br>
+            <button type="submit">Search</button>
+        </form>
+
+        <table id="nutrientResultTable" border="1">
+            <thead>
+                <tr>
+                    <th>Ingredient Name</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="nutrientResultMsg"></div> <!-- code insert ending -->
+
+        </div>
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
     <script src="scripts.js"></script>
+    
 </body>
 </html>
