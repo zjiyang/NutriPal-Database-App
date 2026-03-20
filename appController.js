@@ -76,7 +76,23 @@ router.get('/count-demotable', async (req, res) => {
 // 🎨 DALI'S SECTION: Ingredient & Staff Statistics Routes
 // ==========================================================
 
+router.get('/api/dali/projection', async (req, res) => {
+    const { cols } = req.query;
+    
+    if (!cols) {
+        return res.status(400).json({ success: false, message: "No columns selected" });
+    }
 
+    const columnArray = cols.split(',');
+
+    const data = await appService.getDynamicIngredients(columnArray);
+
+    if (data !== null) {
+        res.json({ success: true, data: data });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
 
 
 
