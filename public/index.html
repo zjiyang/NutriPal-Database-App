@@ -89,16 +89,17 @@
     <div id="dali-section">
         <h2>Ingredient & Staff Statistics (Dali)</h2>
 
-        <h3>Dynamic Ingredient Viewer</h3>
+        <h3>Ingredient Custom View</h3>
         <p>Please select the specific information you want to see about our ingredients:</p>
         
         <form id="projectionForm">
-            <label><input type="checkbox" class="proj-checkbox" value="name" checked> Name</label>
-            <label><input type="checkbox" class="proj-checkbox" value="calories"> Calories</label>
-            <label><input type="checkbox" class="proj-checkbox" value="originRegion"> Origin Region</label>
-            <label><input type="checkbox" class="proj-checkbox" value="allergenFlag"> Allergen Info</label>
+            <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 15px; font-size: 15px; font-weight: 500; color: #555;">
+                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="name" checked> Name</label>
+                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="calories"> Calories</label>
+                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="originRegion"> Origin Region</label>
+                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="allergenFlag"> Allergen Info</label>
+            </div>
             
-            <br><br>
             <button type="submit">View Selected Columns</button>
         </form>
 
@@ -107,12 +108,9 @@
         <br>
         
         <table id="projectionTable">
-            <thead id="projectionTableHead">
-                </thead>
-            <tbody id="projectionTableBody">
-                </tbody>
+            <thead id="projectionTableHead"></thead>
+            <tbody id="projectionTableBody"></tbody>
         </table>
-
     </div>
 
     <br><hr><br> 
