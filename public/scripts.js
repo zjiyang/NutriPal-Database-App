@@ -167,6 +167,9 @@ window.onload = function() {
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
 
     document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
+
+    //Jiyang Section
+    document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe);
 };
 
 // General function to refresh the displayed table data. 
@@ -178,7 +181,38 @@ function fetchTableData() {
 // ==========================================================
 // 🚀 JIYANG'S SECTION
 // ==========================================================
+async function insertRecipe() {
+    const recipe_id    = document.getElementById('insertRecipeId').value.trim();
+    const name         = document.getElementById('insertRecipeName').value.trim();
+    const cookTime     = document.getElementById('insertCookTime').value.trim();
+    const spiceLevel   = document.getElementById('insertSpiceLevel').value.trim();
+    const price        = document.getElementById('insertPrice').value.trim();
+    const dietitian_id = document.getElementById('insertDietitianId').value.trim();
+    const messageElement = document.getElementById('insertRecipeMsg');
 
+    if (!recipe_id || !name || !dietitian_id) {
+        messageElement.style.color = 'red';
+        messageElement.textContent = "Recipe ID, Name, and Dietitian ID are required.";
+        return;
+    }
+
+    const response = await fetch('/insert-recipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            recipe_id,
+            name,
+            cookTime:   cookTime   || null,
+            spiceLevel: spiceLevel || null,
+            price:      price      || null,
+            dietitian_id
+        })
+    });
+
+    const responseData = await response.json();
+    messageElement.style.color = responseData.success ? 'green' : 'red';
+    messageElement.textContent = responseData.message;
+}
 
 
 // ==========================================================
