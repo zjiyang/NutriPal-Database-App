@@ -68,6 +68,41 @@ router.get('/count-demotable', async (req, res) => {
 // 🚀 JIYANG'S SECTION: Recipe Management & Filtering Routes
 // ==========================================================
 
+//Insert
+router.post("/insert-recipe", async (req, res) => {
+    const { recipe_id, name, cookTime, spiceLevel, price, dietitian_id } = req.body;
+
+    // checking 
+    if (!recipe_id || !name || !dietitian_id) {
+        return res.status(400).json({
+            success: false,
+            message: "Recipe ID, Name, and Dietitian ID are required."
+        });
+    }
+
+    // checking if dietitian exsits
+    const dietitianExists = await appService.checkDietitianExists(dietitian_id);
+    if (!dietitianExists) {
+        return res.status(400).json({
+            success: false,
+            message: `Dietitian with ID ${dietitian_id} does not exist. Please enter a valid Dietitian ID.`
+        });
+    }
+
+    // execute insert
+    const insertResult = await appService.insertRecipe(
+        recipe_id, name, cookTime || null, spiceLevel || null, price || null, dietitian_id
+    );
+
+    if (insertResult) {
+        res.json({ success: true, message: "Recipe inserted successfully!" });
+    } else {
+        res.status(500).json({
+            success: false,
+            message: "Insert failed. Recipe ID may already exist."
+        });
+    }
+});
 
 
 

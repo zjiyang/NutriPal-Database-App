@@ -146,6 +146,28 @@ async function countDemotable() {
 // 🚀 JIYANG'S SECTION: 
 // ==========================================================
 
+// Insert
+async function checkDietitianExists(dietitianId) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT COUNT(*) FROM Dietitian WHERE dietitian_id = :dietitian_id`,
+            [dietitianId]
+        );
+        return result.rows[0][0] > 0;
+    }).catch(() => false);
+}
+
+async function insertRecipe(recipe_id, name, cookTime, spiceLevel, price, dietitian_id) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO Recipe (recipe_id, name, cookTime, spiceLevel, price, dietitian_id)
+             VALUES (:recipe_id, :name, :cookTime, :spiceLevel, :price, :dietitian_id)`,
+            [recipe_id, name, cookTime, spiceLevel, price, dietitian_id],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
 
 
 
@@ -213,6 +235,8 @@ module.exports = {
     updateNameDemotable, 
     countDemotable,
     // --- Jiyang's Exports ---
+    checkDietitianExists,
+    insertRecipe,
     
     // --- Dali's Exports ---
     getDynamicIngredients,
