@@ -174,7 +174,25 @@ async function insertRecipe(recipe_id, name, cookTime, spiceLevel, price, dietit
 // ==========================================================
 // 🎨 DALI'S SECTION: 
 // ==========================================================
+// Query 4: Dynamic Projection 
+async function getDynamicIngredients(columns) {
+    return await withOracleDB(async (connection) => {
+        const allowedColumns = ['name', 'calories', 'originRegion', 'allergenFlag'];
+        const safeColumns = columns.filter(col => allowedColumns.includes(col));
 
+        if (safeColumns.length === 0) return [];
+
+        const sql = `SELECT ${safeColumns.join(', ')} FROM Ingredient`;
+        
+        console.log("Executing SQL: ", sql); 
+
+        const result = await connection.execute(sql);
+        return result.rows;
+    }).catch((err) => {
+        console.error("Error in getDynamicIngredients:", err);
+        return null;
+    });
+}
 
 
 
@@ -221,7 +239,7 @@ module.exports = {
     insertRecipe,
     
     // --- Dali's Exports ---
-    
+    getDynamicIngredients,
     // --- Esther's Exports ---
     searchIngredientByNutrient,
 };

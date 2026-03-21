@@ -167,6 +167,9 @@ window.onload = function() {
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
 
     document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
+    
+    //Dali
+    document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);
 
     //Jiyang Section
     document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe);
@@ -218,7 +221,72 @@ async function insertRecipe() {
 // ==========================================================
 // 🎨 DALI'S SECTION
 // ==========================================================
+// ==========================================================
+// 🎨 DALI'S SECTION
+// ==========================================================
 
+async function fetchDynamicIngredients(event) {
+    event.preventDefault(); 
+
+    const msgDiv = document.getElementById("projectionMsg");
+    
+    const checkboxes = document.querySelectorAll('.proj-checkbox:checked');
+    const selectedColumns = Array.from(checkboxes).map(cb => cb.value);
+
+    if (selectedColumns.length === 0) {
+        msgDiv.textContent = "Please select at least one column!";
+        msgDiv.style.color = "red";
+        return;
+    }
+
+    msgDiv.textContent = "Loading data...";
+    msgDiv.style.color = "blue";
+
+    try {
+        const response = await fetch(`/api/dali/projection?cols=${selectedColumns.join(',')}`, {
+            method: 'GET'
+        });
+
+        const responseData = await response.json();
+
+        if (responseData.success) {
+            msgDiv.textContent = ""; 
+            buildProjectionTable(selectedColumns, responseData.data);
+        } else {
+            msgDiv.textContent = "Error fetching data from database.";
+            msgDiv.style.color = "red";
+        }
+    } catch (error) {
+        msgDiv.textContent = "Server connection failed.";
+        msgDiv.style.color = "red";
+    }
+}
+
+function buildProjectionTable(columns, data) {
+    const thead = document.getElementById("projectionTableHead");
+    const tbody = document.getElementById("projectionTableBody");
+
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    const headerRow = document.createElement("tr");
+    columns.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col.toUpperCase(); 
+        headerRow.appendChild(th);
+    });
+    thead.appendChild(headerRow);
+
+    data.forEach(rowData => {
+        const tr = document.createElement("tr");
+        rowData.forEach(cellData => {
+            const td = document.createElement("td");
+            td.textContent = cellData; 
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+}
 
 
 // ==========================================================
