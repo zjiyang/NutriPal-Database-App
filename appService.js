@@ -169,6 +169,56 @@ async function insertRecipe(recipe_id, name, cookTime, spiceLevel, price, dietit
     }).catch(() => false);
 }
 
+// Update
+async function fetchAllRecipes() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT recipe_id, name, cookTime, spiceLevel, price, dietitian_id FROM Recipe`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function updateRecipe(recipe_id, name, cookTime, spiceLevel, price, dietitian_id) {
+    return await withOracleDB(async (connection) => {
+        const fields = [];
+        const values = [];
+
+        if (name !== null && name !== '') {
+            fields.push('name = :name');
+            values.push(name);
+        }
+        if (cookTime !== null && cookTime !== '') {
+            fields.push('cookTime = :cookTime');
+            values.push(cookTime);
+        }
+        if (spiceLevel !== null && spiceLevel !== '') {
+            fields.push('spiceLevel = :spiceLevel');
+            values.push(spiceLevel);
+        }
+        if (price !== null && price !== '') {
+            fields.push('price = :price');
+            values.push(price);
+        }
+        if (dietitian_id !== null && dietitian_id !== '') {
+            fields.push('dietitian_id = :dietitian_id');
+            values.push(dietitian_id);
+        }
+
+        if (fields.length === 0) {
+            return false;
+        }
+
+        values.push(recipe_id);
+
+        const result = await connection.execute(
+            `UPDATE Recipe SET ${fields.join(', ')} WHERE recipe_id = :recipe_id`,
+            values,
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
 
 
 // ==========================================================
@@ -235,8 +285,10 @@ module.exports = {
     updateNameDemotable, 
     countDemotable,
     // --- Jiyang's Exports ---
-    checkDietitianExists,
-    insertRecipe,
+    checkDietitianExists,   // Insert
+    insertRecipe,           // Insert
+    fetchAllRecipes,        // Update
+    updateRecipe,           // Update
     
     // --- Dali's Exports ---
     getDynamicIngredients,

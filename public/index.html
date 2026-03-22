@@ -82,6 +82,9 @@
 
     <div id="jiyang-section">
         <h2>Recipe Management (Jiyang)</h2>
+    
+        <!-- INSERT -->
+        <h3>Insert New Recipe</h3>
         <p>Add a new recipe. The Dietitian ID must already exist in the system.</p>
         <div>
             Recipe ID: <input type="number" id="insertRecipeId" placeholder="e.g. 11" required> <br>
@@ -92,9 +95,31 @@
             Dietitian ID: <input type="number" id="insertDietitianId" placeholder="e.g. 1 (must exist)" required> <br><br>
             <button id="insertRecipeBtn">Insert Recipe</button>
         </div>
+        <div id="insertRecipeMsg"></div>
+    
+        <br><hr><br>
+    
+        <!-- UPDATE -->
+        <h3>Update Recipe</h3>
+        <p>Select a recipe to update. Leave fields blank to keep their current value.</p>
+        <div>
+            <button id="loadRecipesBtn">Load Recipes</button>
+            <div id="recipesTableContainer"></div>
         </div>
-
-    <br><hr><br> 
+        <br>
+        <div id="updateRecipeForm" style="display:none;">
+            Updating Recipe ID: <span id="selectedRecipeId"></span> <br><br>
+            Name: <input type="text" id="updateRecipeName" placeholder="Leave blank to keep current" maxlength="20"> <br>
+            Cook Time (min): <input type="number" id="updateCookTime" placeholder="Leave blank to keep current"> <br>
+            Spice Level: <input type="text" id="updateSpiceLevel" placeholder="Leave blank to keep current" maxlength="20"> <br>
+            Price ($): <input type="number" id="updatePrice" placeholder="Leave blank to keep current" step="0.01"> <br>
+            Dietitian ID: <input type="number" id="updateDietitianId" placeholder="Leave blank to keep current"> <br><br>
+            <button id="updateRecipeBtn">Update Recipe</button>
+            <button id="cancelUpdateBtn">Cancel</button>
+        </div>
+        <div id="updateRecipeMsg"></div>
+    
+    </div>
 
     <div id="dali-section">
         <h2>Ingredient & Staff Statistics (Dali)</h2>
