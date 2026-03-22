@@ -172,7 +172,13 @@ window.onload = function() {
     document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);
 
     //Jiyang Section
-    document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe);
+    document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe); //Insert
+    document.getElementById("loadRecipesBtn").addEventListener("click", loadRecipes);   //Update
+    document.getElementById("updateRecipeBtn").addEventListener("click", updateRecipe); //Update
+    document.getElementById("cancelUpdateBtn").addEventListener("click", () => {        //Update
+        document.getElementById('updateRecipeForm').style.display = 'none';
+        document.getElementById('updateRecipeMsg').textContent = '';
+    });
 };
 
 // General function to refresh the displayed table data. 
@@ -184,6 +190,8 @@ function fetchTableData() {
 // ==========================================================
 // 🚀 JIYANG'S SECTION
 // ==========================================================
+
+// Insert
 async function insertRecipe() {
     const recipe_id    = document.getElementById('insertRecipeId').value.trim();
     const name         = document.getElementById('insertRecipeName').value.trim();
@@ -217,6 +225,100 @@ async function insertRecipe() {
     messageElement.textContent = responseData.message;
 }
 
+// Update
+async function loadRecipes() {
+    const response = await fetch('/recipes', { method: 'GET' });
+    const responseData = await response.json();
+    const recipes = responseData.data;
+
+    const container = document.getElementById('recipesTableContainer');
+
+    if (recipes.length === 0) {
+        container.innerHTML = '<p>No recipes found.</p>';
+        return;
+    }
+
+    let tableHTML = `
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Recipe ID</th>
+                    <th>Name</th>
+                    <th>Cook Time</th>
+                    <th>Spice Level</th>
+                    <th>Price</th>
+                    <th>Dietitian ID</th>
+                    <th>Select</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    recipes.forEach(recipe => {
+        tableHTML += `
+            <tr>
+                <td>${recipe[0]}</td>
+                <td>${recipe[1]}</td>
+                <td>${recipe[2]}</td>
+                <td>${recipe[3]}</td>
+                <td>${recipe[4]}</td>
+                <td>${recipe[5]}</td>
+                <td><button onclick="selectRecipe(${recipe[0]})">Select</button></td>
+            </tr>
+        `;
+    });
+
+    tableHTML += '</tbody></table>';
+    container.innerHTML = tableHTML;
+}
+
+function selectRecipe(recipe_id) {
+    document.getElementById('selectedRecipeId').textContent = recipe_id;
+    document.getElementById('updateRecipeForm').style.display = 'block';
+    document.getElementById('updateRecipeName').value = '';
+    document.getElementById('updateCookTime').value = '';
+    document.getElementById('updateSpiceLevel').value = '';
+    document.getElementById('updatePrice').value = '';
+    document.getElementById('updateDietitianId').value = '';
+    document.getElementById('updateRecipeMsg').textContent = '';
+}
+
+async function updateRecipe() {
+    const recipe_id    = document.getElementById('selectedRecipeId').textContent;
+    const name         = document.getElementById('updateRecipeName').value.trim();
+    const cookTime     = document.getElementById('updateCookTime').value.trim();
+    const spiceLevel   = document.getElementById('updateSpiceLevel').value.trim();
+    const price        = document.getElementById('updatePrice').value.trim();
+    const dietitian_id = document.getElementById('updateDietitianId').value.trim();
+    const messageElement = document.getElementById('updateRecipeMsg');
+
+    if (!name && !cookTime && !spiceLevel && !price && !dietitian_id) {
+        messageElement.style.color = 'red';
+        messageElement.textContent = "Please fill in at least one field to update.";
+        return;
+    }
+
+    const response = await fetch('/update-recipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            recipe_id,
+            name:         name         || null,
+            cookTime:     cookTime     || null,
+            spiceLevel:   spiceLevel   || null,
+            price:        price        || null,
+            dietitian_id: dietitian_id || null
+        })
+    });
+
+    const responseData = await response.json();
+    messageElement.style.color = responseData.success ? 'green' : 'red';
+    messageElement.textContent = responseData.message;
+
+    if (responseData.success) {
+        loadRecipes();
+    }
+}
 
 // ==========================================================
 // 🎨 DALI'S SECTION

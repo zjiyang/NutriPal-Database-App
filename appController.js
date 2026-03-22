@@ -104,6 +104,45 @@ router.post("/insert-recipe", async (req, res) => {
     }
 });
 
+//Update
+router.get('/recipes', async (req, res) => {
+    const recipes = await appService.fetchAllRecipes();
+    res.json({ data: recipes });
+});
+
+router.post('/update-recipe', async (req, res) => {
+    const { recipe_id, name, cookTime, spiceLevel, price, dietitian_id } = req.body;
+
+    if (!recipe_id) {
+        return res.status(400).json({
+            success: false,
+            message: "Recipe ID is required."
+        });
+    }
+
+    if (dietitian_id) {
+        const dietitianExists = await appService.checkDietitianExists(dietitian_id);
+        if (!dietitianExists) {
+            return res.status(400).json({
+                success: false,
+                message: `Dietitian with ID ${dietitian_id} does not exist.`
+            });
+        }
+    }
+
+    const updateResult = await appService.updateRecipe(
+        recipe_id, name, cookTime, spiceLevel, price, dietitian_id
+    );
+
+    if (updateResult) {
+        res.json({ success: true, message: "Recipe updated successfully!" });
+    } else {
+        res.status(500).json({
+            success: false,
+            message: "Update failed. Please check your inputs."
+        });
+    }
+});
 
 
 
