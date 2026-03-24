@@ -195,11 +195,17 @@
 
         <br><hr><br> <!-- ========================================================================= -->
 
-        <h3>High Nutrient Ingredients (Aggregation)</h3> <!-- code insert beginning 2 -->
+        <h3>High Nutrient Ingredients (Aggregation)</h3> <!-- code insert beginning query 9 -->
+
+        <p>
+            This feature allows you to find ingredients that contain a high amount of a specific nutrient. 
+            Enter a nutrient name (e.g., Vitamin C) and a minimum threshold, and the system will display 
+            ingredients whose total nutrient content exceeds the given value.
+        </p>
 
         <form id="aggregationSearch">
-            Nutrient: <input type="text" id="aggNutrient" required><br><br>
-            Min Amount: <input type="number" id="aggThreshold" required><br><br>
+            Nutrient: <input type="text" id="aggNutrient" placeholder="e.g. Vitamin C" required><br><br> 
+            Min Amount: <input type="number" id="aggThreshold" placeholder="e.g. 1" required><br><br>
             <button type="submit">Search</button>
         </form>
 
@@ -215,7 +221,10 @@
 
         <div id="aggMsg"></div>
 
-        </div> <!-- code insert ending 2-->
+        </div> <!-- code insert ending query 9-->
+    
+        <br><hr><br> <!-- ========================================================================= -->
+
 
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
