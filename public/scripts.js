@@ -166,7 +166,9 @@ window.onload = function() {
     document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
 
+    //Esther
     document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
+    document.getElementById("aggregationSearch").addEventListener("submit", aggregationSearch); //Esther added 2
     
     //Dali
     document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);
@@ -476,5 +478,42 @@ async function searchByNutrient(event) {
         msg.textContent = "Results loaded!";
     } else {
         msg.textContent = "No results or error.";
+    }
+}
+
+// query 9
+// This query finds ingredients that contain a high amount of a specific nutrient
+// User inputs: nutrient name and minimum threshold
+async function aggregationSearch(event) {
+    event.preventDefault();
+
+    const nutrient = document.getElementById('aggNutrient').value;
+    const threshold = document.getElementById('aggThreshold').value;
+
+    const response = await fetch('/aggregation-nutrient', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nutrient, threshold })
+    });
+
+    const data = await response.json();
+    const tableBody = document.querySelector('#aggResultTable tbody');
+    const msg = document.getElementById('aggMsg');
+
+    tableBody.innerHTML = '';
+
+    if (data.success) {
+        if (data.data.length === 0) {
+            msg.textContent = "No results.";
+            return;
+        }
+
+        data.data.forEach(row => {
+            const tr = tableBody.insertRow();
+            tr.insertCell(0).textContent = row[0];
+            tr.insertCell(1).textContent = row[1];
+        });
+
+        msg.textContent = "Loaded!";
     }
 }
