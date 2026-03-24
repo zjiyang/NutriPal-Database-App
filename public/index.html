@@ -146,6 +146,27 @@
             <thead id="projectionTableHead"></thead>
             <tbody id="projectionTableBody"></tbody>
         </table>
+        <br><hr style="border-top: 1px dashed #ccc;"><br>
+
+        <br><hr style="border-top: 1px dashed #ccc;"><br>
+
+        <h3>Remove Recipe (Delete)</h3>
+        <p>Enter the Recipe ID to remove it from the system. 
+        </p>
+        
+        <p style="color: #0056b3; font-size: 0.9em; margin-bottom: 10px;">
+            ℹ️ The highest Recipe ID currently in the database is: <strong id="maxRecipeIdDisplay">Loading...</strong>
+        </p>
+
+        <form id="deleteRecipeForm">
+            <input type="number" id="deleteRecipeId" placeholder="Recipe ID" required min="1"
+                   style="padding: 5px; width: 150px;">
+            <button type="submit" style="background-color: #ff4d4d; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px;">
+                Delete Recipe
+            </button>
+        </form>
+        <div id="deleteResultMsg" style="margin-top: 10px; font-weight: bold;"></div>
+
     </div>
 
     <br><hr><br> 

@@ -170,6 +170,8 @@ window.onload = function() {
     
     //Dali
     document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);
+    document.getElementById("deleteRecipeForm").addEventListener("submit", deleteRecipe); // Delete
+    fetchMaxRecipeId(); //Find the maximum ID
 
     //Jiyang Section
     document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe); //Insert
@@ -323,9 +325,6 @@ async function updateRecipe() {
 // ==========================================================
 // 🎨 DALI'S SECTION
 // ==========================================================
-// ==========================================================
-// 🎨 DALI'S SECTION
-// ==========================================================
 
 async function fetchDynamicIngredients(event) {
     event.preventDefault(); 
@@ -390,6 +389,57 @@ function buildProjectionTable(columns, data) {
     });
 }
 
+async function fetchMaxRecipeId() {
+    const displayElem = document.getElementById("maxRecipeIdDisplay");
+    try {
+        const response = await fetch('/api/dali/recipe/max-id', { method: 'GET' });
+        const data = await response.json();
+        
+        if (data.success && data.maxId) {
+            displayElem.textContent = data.maxId;
+        } else {
+            displayElem.textContent = "No recipes found (or DB empty)";
+        }
+    } catch (error) {
+        displayElem.textContent = "Error loading";
+    }
+}
+
+async function deleteRecipe(event) {
+    event.preventDefault();
+
+    const recipeId = document.getElementById('deleteRecipeId').value;
+    const msgDiv = document.getElementById('deleteResultMsg');
+
+    if (!confirm(`Are you sure you want to delete Recipe ID: ${recipeId}? This action cannot be undone.`)) {
+        return; 
+    }
+
+    msgDiv.textContent = "Deleting...";
+    msgDiv.style.color = "blue";
+
+    try {
+        const response = await fetch(`/api/dali/recipe/${recipeId}`, {
+            method: 'DELETE' 
+        });
+
+        const responseData = await response.json();
+
+        if (responseData.success) {
+            msgDiv.textContent = `Success! Recipe ${recipeId} has been removed.`;
+            msgDiv.style.color = "green";
+            document.getElementById('deleteRecipeId').value = ""; 
+            
+            fetchMaxRecipeId(); 
+        } else {
+            msgDiv.textContent = responseData.message || "Failed to delete. ID might not exist.";
+            msgDiv.style.color = "red";
+        }
+    } catch (error) {
+        msgDiv.textContent = "Server connection failed.";
+        msgDiv.style.color = "red";
+    }
+}
 
 // ==========================================================
 // 🧠 ESTHER'S SECTION
