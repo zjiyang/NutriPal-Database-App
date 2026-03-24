@@ -167,6 +167,20 @@ window.onload = function() {
     document.getElementById("countDemotable").addEventListener("click", countDemotable);
 
     document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
+    
+    //Dali
+    document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);
+    document.getElementById("deleteRecipeForm").addEventListener("submit", deleteRecipe); // Delete
+    fetchMaxRecipeId(); //Find the maximum ID
+
+    //Jiyang Section
+    document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe); //Insert
+    document.getElementById("loadRecipesBtn").addEventListener("click", loadRecipes);   //Update
+    document.getElementById("updateRecipeBtn").addEventListener("click", updateRecipe); //Update
+    document.getElementById("cancelUpdateBtn").addEventListener("click", () => {        //Update
+        document.getElementById('updateRecipeForm').style.display = 'none';
+        document.getElementById('updateRecipeMsg').textContent = '';
+    });
 };
 
 // General function to refresh the displayed table data. 
@@ -179,13 +193,253 @@ function fetchTableData() {
 // 🚀 JIYANG'S SECTION
 // ==========================================================
 
+// Insert
+async function insertRecipe() {
+    const recipe_id    = document.getElementById('insertRecipeId').value.trim();
+    const name         = document.getElementById('insertRecipeName').value.trim();
+    const cookTime     = document.getElementById('insertCookTime').value.trim();
+    const spiceLevel   = document.getElementById('insertSpiceLevel').value.trim();
+    const price        = document.getElementById('insertPrice').value.trim();
+    const dietitian_id = document.getElementById('insertDietitianId').value.trim();
+    const messageElement = document.getElementById('insertRecipeMsg');
 
+    if (!recipe_id || !name || !dietitian_id) {
+        messageElement.style.color = 'red';
+        messageElement.textContent = "Recipe ID, Name, and Dietitian ID are required.";
+        return;
+    }
+
+    const response = await fetch('/insert-recipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            recipe_id,
+            name,
+            cookTime:   cookTime   || null,
+            spiceLevel: spiceLevel || null,
+            price:      price      || null,
+            dietitian_id
+        })
+    });
+
+    const responseData = await response.json();
+    messageElement.style.color = responseData.success ? 'green' : 'red';
+    messageElement.textContent = responseData.message;
+}
+
+// Update
+async function loadRecipes() {
+    const response = await fetch('/recipes', { method: 'GET' });
+    const responseData = await response.json();
+    const recipes = responseData.data;
+
+    const container = document.getElementById('recipesTableContainer');
+
+    if (recipes.length === 0) {
+        container.innerHTML = '<p>No recipes found.</p>';
+        return;
+    }
+
+    let tableHTML = `
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Recipe ID</th>
+                    <th>Name</th>
+                    <th>Cook Time</th>
+                    <th>Spice Level</th>
+                    <th>Price</th>
+                    <th>Dietitian ID</th>
+                    <th>Select</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    recipes.forEach(recipe => {
+        tableHTML += `
+            <tr>
+                <td>${recipe[0]}</td>
+                <td>${recipe[1]}</td>
+                <td>${recipe[2]}</td>
+                <td>${recipe[3]}</td>
+                <td>${recipe[4]}</td>
+                <td>${recipe[5]}</td>
+                <td><button onclick="selectRecipe(${recipe[0]})">Select</button></td>
+            </tr>
+        `;
+    });
+
+    tableHTML += '</tbody></table>';
+    container.innerHTML = tableHTML;
+}
+
+function selectRecipe(recipe_id) {
+    document.getElementById('selectedRecipeId').textContent = recipe_id;
+    document.getElementById('updateRecipeForm').style.display = 'block';
+    document.getElementById('updateRecipeName').value = '';
+    document.getElementById('updateCookTime').value = '';
+    document.getElementById('updateSpiceLevel').value = '';
+    document.getElementById('updatePrice').value = '';
+    document.getElementById('updateDietitianId').value = '';
+    document.getElementById('updateRecipeMsg').textContent = '';
+}
+
+async function updateRecipe() {
+    const recipe_id    = document.getElementById('selectedRecipeId').textContent;
+    const name         = document.getElementById('updateRecipeName').value.trim();
+    const cookTime     = document.getElementById('updateCookTime').value.trim();
+    const spiceLevel   = document.getElementById('updateSpiceLevel').value.trim();
+    const price        = document.getElementById('updatePrice').value.trim();
+    const dietitian_id = document.getElementById('updateDietitianId').value.trim();
+    const messageElement = document.getElementById('updateRecipeMsg');
+
+    if (!name && !cookTime && !spiceLevel && !price && !dietitian_id) {
+        messageElement.style.color = 'red';
+        messageElement.textContent = "Please fill in at least one field to update.";
+        return;
+    }
+
+    const response = await fetch('/update-recipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            recipe_id,
+            name:         name         || null,
+            cookTime:     cookTime     || null,
+            spiceLevel:   spiceLevel   || null,
+            price:        price        || null,
+            dietitian_id: dietitian_id || null
+        })
+    });
+
+    const responseData = await response.json();
+    messageElement.style.color = responseData.success ? 'green' : 'red';
+    messageElement.textContent = responseData.message;
+
+    if (responseData.success) {
+        loadRecipes();
+    }
+}
 
 // ==========================================================
 // 🎨 DALI'S SECTION
 // ==========================================================
 
+async function fetchDynamicIngredients(event) {
+    event.preventDefault(); 
 
+    const msgDiv = document.getElementById("projectionMsg");
+    
+    const checkboxes = document.querySelectorAll('.proj-checkbox:checked');
+    const selectedColumns = Array.from(checkboxes).map(cb => cb.value);
+
+    if (selectedColumns.length === 0) {
+        msgDiv.textContent = "Please select at least one column!";
+        msgDiv.style.color = "red";
+        return;
+    }
+
+    msgDiv.textContent = "Loading data...";
+    msgDiv.style.color = "blue";
+
+    try {
+        const response = await fetch(`/api/dali/projection?cols=${selectedColumns.join(',')}`, {
+            method: 'GET'
+        });
+
+        const responseData = await response.json();
+
+        if (responseData.success) {
+            msgDiv.textContent = ""; 
+            buildProjectionTable(selectedColumns, responseData.data);
+        } else {
+            msgDiv.textContent = "Error fetching data from database.";
+            msgDiv.style.color = "red";
+        }
+    } catch (error) {
+        msgDiv.textContent = "Server connection failed.";
+        msgDiv.style.color = "red";
+    }
+}
+
+function buildProjectionTable(columns, data) {
+    const thead = document.getElementById("projectionTableHead");
+    const tbody = document.getElementById("projectionTableBody");
+
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    const headerRow = document.createElement("tr");
+    columns.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col.toUpperCase(); 
+        headerRow.appendChild(th);
+    });
+    thead.appendChild(headerRow);
+
+    data.forEach(rowData => {
+        const tr = document.createElement("tr");
+        rowData.forEach(cellData => {
+            const td = document.createElement("td");
+            td.textContent = cellData; 
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+}
+
+async function fetchMaxRecipeId() {
+    const displayElem = document.getElementById("maxRecipeIdDisplay");
+    try {
+        const response = await fetch('/api/dali/recipe/max-id', { method: 'GET' });
+        const data = await response.json();
+        
+        if (data.success && data.maxId) {
+            displayElem.textContent = data.maxId;
+        } else {
+            displayElem.textContent = "No recipes found (or DB empty)";
+        }
+    } catch (error) {
+        displayElem.textContent = "Error loading";
+    }
+}
+
+async function deleteRecipe(event) {
+    event.preventDefault();
+
+    const recipeId = document.getElementById('deleteRecipeId').value;
+    const msgDiv = document.getElementById('deleteResultMsg');
+
+    if (!confirm(`Are you sure you want to delete Recipe ID: ${recipeId}? This action cannot be undone.`)) {
+        return; 
+    }
+
+    msgDiv.textContent = "Deleting...";
+    msgDiv.style.color = "blue";
+
+    try {
+        const response = await fetch(`/api/dali/recipe/${recipeId}`, {
+            method: 'DELETE' 
+        });
+
+        const responseData = await response.json();
+
+        if (responseData.success) {
+            msgDiv.textContent = `Success! Recipe ${recipeId} has been removed.`;
+            msgDiv.style.color = "green";
+            document.getElementById('deleteRecipeId').value = ""; 
+            
+            fetchMaxRecipeId(); 
+        } else {
+            msgDiv.textContent = responseData.message || "Failed to delete. ID might not exist.";
+            msgDiv.style.color = "red";
+        }
+    } catch (error) {
+        msgDiv.textContent = "Server connection failed.";
+        msgDiv.style.color = "red";
+    }
+}
 
 // ==========================================================
 // 🧠 ESTHER'S SECTION

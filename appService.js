@@ -146,14 +146,130 @@ async function countDemotable() {
 // 🚀 JIYANG'S SECTION: 
 // ==========================================================
 
+// Insert
+async function checkDietitianExists(dietitianId) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT COUNT(*) FROM Dietitian WHERE dietitian_id = :dietitian_id`,
+            [dietitianId]
+        );
+        return result.rows[0][0] > 0;
+    }).catch(() => false);
+}
 
+async function insertRecipe(recipe_id, name, cookTime, spiceLevel, price, dietitian_id) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO Recipe (recipe_id, name, cookTime, spiceLevel, price, dietitian_id)
+             VALUES (:recipe_id, :name, :cookTime, :spiceLevel, :price, :dietitian_id)`,
+            [recipe_id, name, cookTime, spiceLevel, price, dietitian_id],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+// Update
+async function fetchAllRecipes() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT recipe_id, name, cookTime, spiceLevel, price, dietitian_id FROM Recipe`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function updateRecipe(recipe_id, name, cookTime, spiceLevel, price, dietitian_id) {
+    return await withOracleDB(async (connection) => {
+        const fields = [];
+        const values = [];
+
+        if (name !== null && name !== '') {
+            fields.push('name = :name');
+            values.push(name);
+        }
+        if (cookTime !== null && cookTime !== '') {
+            fields.push('cookTime = :cookTime');
+            values.push(cookTime);
+        }
+        if (spiceLevel !== null && spiceLevel !== '') {
+            fields.push('spiceLevel = :spiceLevel');
+            values.push(spiceLevel);
+        }
+        if (price !== null && price !== '') {
+            fields.push('price = :price');
+            values.push(price);
+        }
+        if (dietitian_id !== null && dietitian_id !== '') {
+            fields.push('dietitian_id = :dietitian_id');
+            values.push(dietitian_id);
+        }
+
+        if (fields.length === 0) {
+            return false;
+        }
+
+        values.push(recipe_id);
+
+        const result = await connection.execute(
+            `UPDATE Recipe SET ${fields.join(', ')} WHERE recipe_id = :recipe_id`,
+            values,
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
 
 
 // ==========================================================
 // 🎨 DALI'S SECTION: 
 // ==========================================================
+// Query 4: Dynamic Projection 
+async function getDynamicIngredients(columns) {
+    return await withOracleDB(async (connection) => {
+        const allowedColumns = ['name', 'calories', 'originRegion', 'allergenFlag'];
+        const safeColumns = columns.filter(col => allowedColumns.includes(col));
 
+        if (safeColumns.length === 0) return [];
 
+        const sql = `SELECT ${safeColumns.join(', ')} FROM Ingredient`;
+        
+        console.log("Executing SQL: ", sql); 
+
+        const result = await connection.execute(sql);
+        return result.rows;
+    }).catch((err) => {
+        console.error("Error in getDynamicIngredients:", err);
+        return null;
+    });
+}
+
+// Helper: Fetch the maximum Recipe ID for the frontend UI
+async function getMaxRecipeId() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(`SELECT MAX(recipe_id) FROM Recipe`);
+        return result.rows[0][0]; // Returns the max ID, or null if the table is empty
+    }).catch((err) => {
+        console.error("Error in getMaxRecipeId:", err);
+        return null;
+    });
+}
+
+// Query 5: Delete a recipe by ID (Cascade delete applies automatically)
+async function deleteRecipe(recipeId) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Recipe WHERE recipe_id = :recipeId`,
+            [recipeId],
+            { autoCommit: true } // AutoCommit is strictly required for INSERT/UPDATE/DELETE
+        );
+        // Return true if at least one row was deleted
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch((err) => {
+        console.error("Error in deleteRecipe:", err);
+        return false;
+    });
+}
 
 
 
@@ -195,9 +311,15 @@ module.exports = {
     updateNameDemotable, 
     countDemotable,
     // --- Jiyang's Exports ---
+    checkDietitianExists,   // Insert
+    insertRecipe,           // Insert
+    fetchAllRecipes,        // Update
+    updateRecipe,           // Update
     
     // --- Dali's Exports ---
-    
+    getDynamicIngredients,  // Projection
+    getMaxRecipeId,         // Delete (Helper)
+    deleteRecipe,           // Delete
     // --- Esther's Exports ---
     searchIngredientByNutrient,
 };
