@@ -298,6 +298,29 @@ async function searchIngredientByNutrient(nutrientName) {
     });
 }
 
+// query 9
+// This query finds ingredients that contain a high amount of a specific nutrient
+// User inputs: nutrient name and minimum threshold
+async function aggregationNutrient(nutrientName, threshold) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `
+            SELECT I.name, SUM(ICN.quantity_g)
+            FROM Nutrient N
+            JOIN IngredientContainsNutrient ICN 
+                ON N.nutrient_id = ICN.nutrient_id
+            JOIN Ingredient I 
+                ON ICN.ingredient_id = I.ingredient_id
+            WHERE LOWER(N.nutrient_name) = LOWER(:nutrientName)
+            GROUP BY I.name
+            HAVING SUM(ICN.quantity_g) > :threshold
+            `,
+            { nutrientName: nutrientName, threshold: threshold }
+        );
+
+        return result.rows;
+    }).catch(() => null);
+}
 
 
 // ==========================================================
@@ -320,8 +343,10 @@ module.exports = {
     getDynamicIngredients,  // Projection
     getMaxRecipeId,         // Delete (Helper)
     deleteRecipe,           // Delete
+
     // --- Esther's Exports ---
     searchIngredientByNutrient,
+    aggregationNutrient,
 };
 
 
