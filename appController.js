@@ -150,6 +150,7 @@ router.post('/update-recipe', async (req, res) => {
 // 🎨 DALI'S SECTION: Ingredient & Staff Statistics Routes
 // ==========================================================
 
+// Query 4: Projection - Dynamic Ingredient Columns
 router.get('/api/dali/projection', async (req, res) => {
     const { cols } = req.query;
     
@@ -168,6 +169,28 @@ router.get('/api/dali/projection', async (req, res) => {
     }
 });
 
+// Helper: Fetch the maximum Recipe ID for frontend UI
+router.get('/api/dali/recipe/max-id', async (req, res) => {
+    const maxId = await appService.getMaxRecipeId();
+    if (maxId !== null) {
+        res.json({ success: true, maxId: maxId });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// Query 5: Delete a Recipe by ID (Triggers ON DELETE CASCADE)
+router.delete('/api/dali/recipe/:id', async (req, res) => {
+    const recipeId = req.params.id;
+    
+    const success = await appService.deleteRecipe(recipeId);
+
+    if (success) {
+        res.json({ success: true });
+    } else {
+        res.status(404).json({ success: false, message: "Delete failed. The ID might not exist." });
+    }
+});
 
 
 // ==========================================================
