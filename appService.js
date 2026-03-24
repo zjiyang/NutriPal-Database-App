@@ -244,6 +244,32 @@ async function getDynamicIngredients(columns) {
     });
 }
 
+// Helper: Fetch the maximum Recipe ID for the frontend UI
+async function getMaxRecipeId() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(`SELECT MAX(recipe_id) FROM Recipe`);
+        return result.rows[0][0]; // Returns the max ID, or null if the table is empty
+    }).catch((err) => {
+        console.error("Error in getMaxRecipeId:", err);
+        return null;
+    });
+}
+
+// Query 5: Delete a recipe by ID (Cascade delete applies automatically)
+async function deleteRecipe(recipeId) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Recipe WHERE recipe_id = :recipeId`,
+            [recipeId],
+            { autoCommit: true } // AutoCommit is strictly required for INSERT/UPDATE/DELETE
+        );
+        // Return true if at least one row was deleted
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch((err) => {
+        console.error("Error in deleteRecipe:", err);
+        return false;
+    });
+}
 
 
 
@@ -291,7 +317,9 @@ module.exports = {
     updateRecipe,           // Update
     
     // --- Dali's Exports ---
-    getDynamicIngredients,
+    getDynamicIngredients,  // Projection
+    getMaxRecipeId,         // Delete (Helper)
+    deleteRecipe,           // Delete
     // --- Esther's Exports ---
     searchIngredientByNutrient,
 };
