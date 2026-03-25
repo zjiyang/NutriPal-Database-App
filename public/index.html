@@ -90,7 +90,14 @@
             Recipe ID: <input type="number" id="insertRecipeId" placeholder="e.g. 11" required> <br>
             Name: <input type="text" id="insertRecipeName" placeholder="e.g. Salad Bowl" maxlength="20" required> <br>
             Cook Time (min): <input type="number" id="insertCookTime" placeholder="e.g. 30"> <br>
-            Spice Level: <input type="text" id="insertSpiceLevel" placeholder="None / Low / Medium / High" maxlength="20"> <br>
+            Spice Level:
+            <select id="insertSpiceLevel">
+                <option value="">-- Select --</option>
+                <option value="None">None</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </select> <br>
             Price ($): <input type="number" id="insertPrice" placeholder="e.g. 12.99" step="0.01"> <br>
             Dietitian ID: <input type="number" id="insertDietitianId" placeholder="e.g. 1 (must exist)" required> <br><br>
             <button id="insertRecipeBtn">Insert Recipe</button>
@@ -111,13 +118,58 @@
             Updating Recipe ID: <span id="selectedRecipeId"></span> <br><br>
             Name: <input type="text" id="updateRecipeName" placeholder="Leave blank to keep current" maxlength="20"> <br>
             Cook Time (min): <input type="number" id="updateCookTime" placeholder="Leave blank to keep current"> <br>
-            Spice Level: <input type="text" id="updateSpiceLevel" placeholder="Leave blank to keep current" maxlength="20"> <br>
+            Spice Level:
+            <select id="updateSpiceLevel">
+                <option value="">-- Leave blank to keep current --</option>
+                <option value="None">None</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </select> <br>
             Price ($): <input type="number" id="updatePrice" placeholder="Leave blank to keep current" step="0.01"> <br>
             Dietitian ID: <input type="number" id="updateDietitianId" placeholder="Leave blank to keep current"> <br><br>
             <button id="updateRecipeBtn">Update Recipe</button>
             <button id="cancelUpdateBtn">Cancel</button>
         </div>
         <div id="updateRecipeMsg"></div>
+    
+        <br><hr><br>
+    
+        <!-- SELECTION -->
+        <h3>Search Recipes</h3>
+        <p>Add conditions to filter recipes. Use AND/OR to combine multiple conditions.
+            The system will automatically group consecutive OR conditions together,
+            so searches behave more like normal filter tools.</p>
+        <div id="conditionsContainer">
+            <div class="condition-row" id="condition-0">
+                <select class="condition-field" onchange="updateValueInput(this)">
+                    <option value="name">Name</option>
+                    <option value="cookTime">Cook Time</option>
+                    <option value="spiceLevel">Spice Level</option>
+                    <option value="price">Price</option>
+                </select>
+                <select class="condition-operator" style="display:none;">
+                    <option value="=">=</option>
+                    <option value="<">&lt;</option>
+                    <option value=">">&gt;</option>
+                    <option value="<=">&lt;=</option>
+                    <option value=">=">&gt;=</option>
+                </select>
+                <span class="condition-value-container">
+                    <input type="text" class="condition-value" placeholder="Enter keyword (e.g. almond)">
+                </span>
+                <span class="and-or-buttons">
+                    <button onclick="addCondition('AND')">+ AND</button>
+                    <button onclick="addCondition('OR')">+ OR</button>
+                </span>
+            </div>
+        </div>
+        <br>
+        <button id="searchRecipesBtn">Search</button>
+        <button id="clearConditionsBtn">Clear All</button>
+        <br><br>
+        <div id="searchRecipeMsg"></div>
+        <div id="searchResultsContainer"></div>
     
     </div>
 
