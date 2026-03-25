@@ -207,6 +207,17 @@ router.delete('/api/dali/recipe/:id', async (req, res) => {
     }
 });
 
+// Query 6: Aggregation with GROUP BY
+router.get('/api/dali/dietitian-recipe-count', async (req, res) => {
+    const result = await appService.countRecipesByDietitian();
+
+    if (result) {
+        res.json({ success: true, data: result });
+    } else {
+        res.status(500).json({ success: false, message: "Failed to fetch aggregation data." });
+    }
+});
+
 
 // ==========================================================
 // 🧠 ESTHER'S SECTION: Advanced Nutrition Analysis Routes
