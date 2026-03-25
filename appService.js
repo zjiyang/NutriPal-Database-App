@@ -420,7 +420,7 @@ async function searchIngredientByNutrient(nutrientName) {
     });
 }
 
-// query 9
+// Query 9
 // This query finds ingredients that contain a high amount of a specific nutrient
 // User inputs: nutrient name and minimum threshold
 async function aggregationNutrient(nutrientName, threshold) {
@@ -443,7 +443,31 @@ async function aggregationNutrient(nutrientName, threshold) {
         return result.rows;
     }).catch(() => null);
 }
+//Query 10: Divison
+async function findCommonIngredientsInAllBeverages() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `
+            SELECT I.name
+            FROM Ingredient I
+            WHERE NOT EXISTS (
+                SELECT B.recipe_id
+                FROM Beverage B
+                WHERE NOT EXISTS (
+                    SELECT *
+                    FROM RecipeIncludesIngredient RII
+                    WHERE RII.recipe_id = B.recipe_id
+                    AND RII.ingredient_id = I.ingredient_id
+                )
+            )
+            `
+        );
 
+        return result.rows;
+    }).catch(() => {
+        return null;
+    });
+}
 
 // ==========================================================
 // 📦 MODULE EXPORTS (大家把写好的函数名字统加到这里导出)
@@ -468,8 +492,9 @@ module.exports = {
     deleteRecipe,           // Delete
 
     // --- Esther's Exports ---
-    searchIngredientByNutrient,
-    aggregationNutrient,
+    searchIngredientByNutrient, //
+    aggregationNutrient, //Aggregation with having
+    findCommonIngredientsInAllBeverages, //Division
 };
 
 

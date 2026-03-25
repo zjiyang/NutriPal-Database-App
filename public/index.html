@@ -277,7 +277,23 @@
     
         <br><hr><br> <!-- ========================================================================= -->
 
+        <h3>Common Ingredients in All Beverages (Division)</h3>  <!-- code insert beginning query 10 -->
+        <p>Click the button below to find ingredients that appear in every beverage recipe.</p>
 
+        <form id="divisionQueryForm">
+            <button type="submit">Find Ingredients</button> 
+        </form>
+
+        <table id="divisionResultTable" border="1">
+            <thead>
+                <tr>
+                    <th>Ingredient Name</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="divisionMsg"></div>  <!-- code insert ending query 10-->
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
     <script src="scripts.js"></script>
