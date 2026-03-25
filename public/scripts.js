@@ -703,11 +703,15 @@ async function countDietitianRecipes() {
                 
                 const tdId = document.createElement("td");
                 tdId.textContent = row[0]; // Dietitian ID
+
+                const tdName = document.createElement("td");
+                tdName.textContent = row[1]; //Dietition Name
                 
                 const tdCount = document.createElement("td");
-                tdCount.textContent = row[1]; // Total Recipes
+                tdCount.textContent = row[2]; // Total Recipes
                 
                 tr.appendChild(tdId);
+                tr.appendChild(tdName);
                 tr.appendChild(tdCount);
                 tbody.appendChild(tr);
             });
