@@ -220,6 +220,128 @@ async function updateRecipe(recipe_id, name, cookTime, spiceLevel, price, dietit
     }).catch(() => false);
 }
 
+// Selection
+function buildRecipeConditionClause(condition, bindIndex) {
+    const allowedFields = ['name', 'cookTime', 'spiceLevel', 'price'];
+    const allowedOperators = ['=', '<', '>', '<=', '>='];
+
+    if (!allowedFields.includes(condition.field)) {
+        return null;
+    }
+
+    if (condition.field === 'name') {
+        return {
+            clause: `LOWER(name) LIKE LOWER(:val${bindIndex})`,
+            bindValue: `%${condition.value}%`
+        };
+    }
+
+    if (condition.field === 'spiceLevel') {
+        return {
+            clause: `spiceLevel = :val${bindIndex}`,
+            bindValue: condition.value
+        };
+    }
+
+    if (!allowedOperators.includes(condition.operator)) {
+        return null;
+    }
+
+    return {
+        clause: `${condition.field} ${condition.operator} :val${bindIndex}`,
+        bindValue: condition.value
+    };
+}
+
+async function searchRecipes(conditions) {
+    return await withOracleDB(async (connection) => {
+        const baseSql = `
+            SELECT recipe_id, name, cookTime, spiceLevel, price, dietitian_id
+            FROM Recipe
+        `;
+
+        if (!Array.isArray(conditions) || conditions.length === 0) {
+            const result = await connection.execute(baseSql);
+            return result.rows;
+        }
+
+        const validConditions = [];
+        const bindObj = {};
+        let bindIndex = 0;
+
+        for (const condition of conditions) {
+            const built = buildRecipeConditionClause(condition, bindIndex);
+            if (!built) {
+                continue;
+            }
+
+            const normalizedConnector =
+                condition.connector && condition.connector.toUpperCase() === 'OR' ? 'OR' : 'AND';
+
+            validConditions.push({
+                connector: normalizedConnector,
+                clause: built.clause,
+                bindKey: `val${bindIndex}`
+            });
+
+            bindObj[`val${bindIndex}`] = built.bindValue;
+            bindIndex++;
+        }
+
+        if (validConditions.length === 0) {
+            const result = await connection.execute(baseSql);
+            return result.rows;
+        }
+
+        // Step 1: group consecutive OR clauses together
+        const groups = [];
+        let currentGroup = {
+            connectorToPreviousGroup: null,
+            clauses: [validConditions[0].clause]
+        };
+
+        for (let i = 1; i < validConditions.length; i++) {
+            const current = validConditions[i];
+
+            if (current.connector === 'OR') {
+                currentGroup.clauses.push(current.clause);
+            } else {
+                groups.push(currentGroup);
+                currentGroup = {
+                    connectorToPreviousGroup: 'AND',
+                    clauses: [current.clause]
+                };
+            }
+        }
+
+        groups.push(currentGroup);
+
+        // Step 2: build grouped WHERE clause
+        let whereClause = '';
+
+        groups.forEach((group, index) => {
+            const groupedClause =
+                group.clauses.length > 1
+                    ? `(${group.clauses.join(' OR ')})`
+                    : group.clauses[0];
+
+            if (index === 0) {
+                whereClause += groupedClause;
+            } else {
+                whereClause += ` AND ${groupedClause}`;
+            }
+        });
+
+        const finalSql = `${baseSql} WHERE ${whereClause}`;
+
+        const result = await connection.execute(finalSql, bindObj);
+        return result.rows;
+    }).catch((err) => {
+        console.error("Error in searchRecipes:", err);
+        return [];
+    });
+}
+
 
 // ==========================================================
 // 🎨 DALI'S SECTION: 
@@ -338,6 +460,7 @@ module.exports = {
     insertRecipe,           // Insert
     fetchAllRecipes,        // Update
     updateRecipe,           // Update
+    searchRecipes,          // Selection
     
     // --- Dali's Exports ---
     getDynamicIngredients,  // Projection

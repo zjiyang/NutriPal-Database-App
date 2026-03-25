@@ -176,12 +176,43 @@ window.onload = function() {
     fetchMaxRecipeId(); //Find the maximum ID
 
     //Jiyang Section
-    document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe); //Insert
-    document.getElementById("loadRecipesBtn").addEventListener("click", loadRecipes);   //Update
-    document.getElementById("updateRecipeBtn").addEventListener("click", updateRecipe); //Update
-    document.getElementById("cancelUpdateBtn").addEventListener("click", () => {        //Update
+    document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe);     //Insert
+    document.getElementById("loadRecipesBtn").addEventListener("click", loadRecipes);       //Update
+    document.getElementById("updateRecipeBtn").addEventListener("click", updateRecipe);     //Update
+    document.getElementById("cancelUpdateBtn").addEventListener("click", () => {            //Update
         document.getElementById('updateRecipeForm').style.display = 'none';
         document.getElementById('updateRecipeMsg').textContent = '';
+    });
+    
+    document.getElementById("searchRecipesBtn").addEventListener("click", searchRecipes);   //Selection
+    document.getElementById("clearConditionsBtn").addEventListener("click", () => {         //Selection
+        conditionCount = 1;
+        document.getElementById('conditionsContainer').innerHTML = `
+            <div class="condition-row" id="condition-0">
+                <select class="condition-field" onchange="updateValueInput(this)">
+                    <option value="name">Name</option>
+                    <option value="cookTime">Cook Time</option>
+                    <option value="spiceLevel">Spice Level</option>
+                    <option value="price">Price</option>
+                </select>
+                <select class="condition-operator">
+                    <option value="=">=</option>
+                    <option value="<">&lt;</option>
+                    <option value=">">&gt;</option>
+                    <option value="<=">&lt;=</option>
+                    <option value=">=">&gt;=</option>
+                </select>
+                <span class="condition-value-container">
+                    <input type="text" class="condition-value" placeholder="Enter value">
+                </span>
+                <span class="and-or-buttons">
+                    <button type="button" onclick="addCondition('AND')">+ AND</button>
+                    <button type="button" onclick="addCondition('OR')">+ OR</button>
+                </span>
+            </div>
+        `;
+        document.getElementById('searchRecipeMsg').textContent = '';
+        document.getElementById('searchResultsContainer').innerHTML = '';
     });
 };
 
@@ -200,7 +231,7 @@ async function insertRecipe() {
     const recipe_id    = document.getElementById('insertRecipeId').value.trim();
     const name         = document.getElementById('insertRecipeName').value.trim();
     const cookTime     = document.getElementById('insertCookTime').value.trim();
-    const spiceLevel   = document.getElementById('insertSpiceLevel').value.trim();
+    const spiceLevel   = document.getElementById('insertSpiceLevel').value;
     const price        = document.getElementById('insertPrice').value.trim();
     const dietitian_id = document.getElementById('insertDietitianId').value.trim();
     const messageElement = document.getElementById('insertRecipeMsg');
@@ -234,7 +265,6 @@ async function loadRecipes() {
     const response = await fetch('/recipes', { method: 'GET' });
     const responseData = await response.json();
     const recipes = responseData.data;
-
     const container = document.getElementById('recipesTableContainer');
 
     if (recipes.length === 0) {
@@ -291,7 +321,7 @@ async function updateRecipe() {
     const recipe_id    = document.getElementById('selectedRecipeId').textContent;
     const name         = document.getElementById('updateRecipeName').value.trim();
     const cookTime     = document.getElementById('updateCookTime').value.trim();
-    const spiceLevel   = document.getElementById('updateSpiceLevel').value.trim();
+    const spiceLevel   = document.getElementById('updateSpiceLevel').value;
     const price        = document.getElementById('updatePrice').value.trim();
     const dietitian_id = document.getElementById('updateDietitianId').value.trim();
     const messageElement = document.getElementById('updateRecipeMsg');
@@ -323,6 +353,202 @@ async function updateRecipe() {
         loadRecipes();
     }
 }
+
+// Selection
+let conditionCount = 1;
+
+function updateValueInput(fieldSelect) {
+    const row = fieldSelect.closest('.condition-row');
+    const valueContainer = row.querySelector('.condition-value-container');
+    const operatorSelect = row.querySelector('.condition-operator');
+
+    if (fieldSelect.value === 'name') {
+        operatorSelect.style.display = 'none';
+        valueContainer.innerHTML = `
+            <input type="text" class="condition-value" placeholder="Enter keyword (e.g. almond)">
+        `;
+    } else if (fieldSelect.value === 'spiceLevel') {
+        operatorSelect.style.display = 'inline';
+        operatorSelect.innerHTML = `<option value="=">=</option>`;
+        valueContainer.innerHTML = `
+            <select class="condition-value">
+                <option value="None">None</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+            </select>
+        `;
+    } else {
+        operatorSelect.style.display = 'inline';
+        operatorSelect.innerHTML = `
+            <option value="=">=</option>
+            <option value="<">&lt;</option>
+            <option value=">">&gt;</option>
+            <option value="<=">&lt;=</option>
+            <option value=">=">&gt;=</option>
+        `;
+        valueContainer.innerHTML = `
+            <input type="text" class="condition-value" placeholder="Enter value">
+        `;
+    }
+}
+
+function addCondition(connector) {
+
+    const allRows = document.querySelectorAll('.condition-row');
+    const lastRow = allRows[allRows.length - 1];
+    const andOrButtons = lastRow.querySelector('.and-or-buttons');
+    if (andOrButtons) {
+        andOrButtons.innerHTML = `
+            <button type="button" onclick="removeCondition('${lastRow.id}')">Remove</button>
+        `;
+    }
+
+    const container = document.getElementById('conditionsContainer');
+    const index = conditionCount;
+
+    const div = document.createElement('div');
+    div.className = 'condition-row';
+    div.id = `condition-${index}`;
+
+    div.innerHTML = `
+        <span data-connector="${connector}" style="font-weight:bold;">${connector}</span>
+        <select class="condition-field" onchange="updateValueInput(this)">
+            <option value="name">Name</option>
+            <option value="cookTime">Cook Time</option>
+            <option value="spiceLevel">Spice Level</option>
+            <option value="price">Price</option>
+        </select>
+        <select class="condition-operator" style="display:none;">
+            <option value="=">=</option>
+            <option value="<">&lt;</option>
+            <option value=">">&gt;</option>
+            <option value="<=">&lt;=</option>
+            <option value=">=">&gt;=</option>
+        </select>
+        <span class="condition-value-container">
+            <input type="text" class="condition-value" placeholder="Enter keyword (e.g. almond)">
+        </span>
+        <span class="and-or-buttons">
+            <button type="button" onclick="addCondition('AND')">+ AND</button>
+            <button type="button" onclick="addCondition('OR')">+ OR</button>
+        </span>
+    `;
+
+    container.appendChild(div);
+    conditionCount++;
+}
+
+function removeCondition(id) {
+    const div = document.getElementById(id);
+    if (div) {
+        div.remove();
+        const allRows = document.querySelectorAll('.condition-row');
+        if (allRows.length > 0) {
+            const newLastRow = allRows[allRows.length - 1];
+            const andOrButtons = newLastRow.querySelector('.and-or-buttons');
+            if (andOrButtons) {
+                andOrButtons.innerHTML = `
+                    <button type="button" onclick="addCondition('AND')">+ AND</button>
+                    <button type="button" onclick="addCondition('OR')">+ OR</button>
+                `;
+            }
+        }
+    }
+}
+
+async function searchRecipes() {
+    const messageElement = document.getElementById('searchRecipeMsg');
+    const resultsContainer = document.getElementById('searchResultsContainer');
+
+    const rows = document.querySelectorAll('.condition-row');
+    const conditions = [];
+
+    rows.forEach((row) => {
+        const field = row.querySelector('.condition-field').value;
+        const operatorElem = row.querySelector('.condition-operator');
+        const valueElem = row.querySelector('.condition-value');
+
+        const operator = operatorElem ? operatorElem.value : '=';
+        const value = valueElem ? valueElem.value.trim() : '';
+
+        if (!value) return;
+
+        const connectorSpan = row.querySelector('span[data-connector]');
+        const connector = connectorSpan ? connectorSpan.getAttribute('data-connector') : 'AND';
+
+        conditions.push({ field, operator, value, connector });
+    });
+
+    if (conditions.length === 0) {
+        messageElement.style.color = 'red';
+        messageElement.textContent = "Please add at least one condition with a value.";
+        resultsContainer.innerHTML = '';
+        return;
+    }
+
+    try {
+        const response = await fetch('/search-recipes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ conditions })
+        });
+
+        const responseData = await response.json();
+
+        if (!responseData.success) {
+            messageElement.style.color = 'red';
+            messageElement.textContent = responseData.message || "Search failed.";
+            resultsContainer.innerHTML = '';
+            return;
+        }
+
+        const results = responseData.data;
+        messageElement.style.color = 'green';
+        messageElement.textContent = `Found ${results.length} result(s).`;
+
+        if (results.length === 0) {
+            resultsContainer.innerHTML = '<p>No recipes match your conditions.</p>';
+            return;
+        }
+
+        let tableHTML = `
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Recipe ID</th>
+                        <th>Name</th>
+                        <th>Cook Time</th>
+                        <th>Spice Level</th>
+                        <th>Price</th>
+                        <th>Dietitian ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        results.forEach(recipe => {
+            tableHTML += `
+                <tr>
+                    <td>${recipe[0]}</td>
+                    <td>${recipe[1]}</td>
+                    <td>${recipe[2]}</td>
+                    <td>${recipe[3]}</td>
+                    <td>${recipe[4]}</td>
+                    <td>${recipe[5]}</td>
+                </tr>
+            `;
+        });
+
+        tableHTML += '</tbody></table>';
+        resultsContainer.innerHTML = tableHTML;
+    } catch (error) {
+        messageElement.style.color = 'red';
+        messageElement.textContent = "Server connection failed.";
+        resultsContainer.innerHTML = '';
+    }
+}
+
 
 // ==========================================================
 // 🎨 DALI'S SECTION

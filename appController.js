@@ -144,6 +144,21 @@ router.post('/update-recipe', async (req, res) => {
     }
 });
 
+//Selection
+router.post('/search-recipes', async (req, res) => {
+    const { conditions } = req.body;
+
+    if (!Array.isArray(conditions)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid input format."
+        });
+    }
+
+    const results = await appService.searchRecipes(conditions);
+    res.json({ success: true, data: results });
+});
+
 
 
 // ==========================================================
