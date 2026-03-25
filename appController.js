@@ -233,10 +233,21 @@ router.post('/search-ingredient-by-nutrient', async (req, res) => {
     }
 });
 
-// Query 9
+// Query 9: Aggregation with having
 router.post('/aggregation-nutrient', async (req, res) => {
     const { nutrient, threshold } = req.body;
     const result = await appService.aggregationNutrient(nutrient, threshold);
+
+    if (result) {
+        res.json({ success: true, data: result });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+//Query 10: Division
+router.get('/division-common-beverages', async (req, res) => {
+    const result = await appService.findCommonIngredientsInAllBeverages();
 
     if (result) {
         res.json({ success: true, data: result });

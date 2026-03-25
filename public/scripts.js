@@ -168,7 +168,8 @@ window.onload = function() {
 
     //Esther
     document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
-    document.getElementById("aggregationSearch").addEventListener("submit", aggregationSearch); //Esther added 2
+    document.getElementById("aggregationSearch").addEventListener("submit", aggregationSearch); //Aggregtion with having
+    document.getElementById("divisionQueryForm").addEventListener("submit", divisionQuery);//Division
     
     //Dali
     document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);        //Projection
@@ -762,7 +763,7 @@ async function searchByNutrient(event) {
     }
 }
 
-// query 9
+// Query 9：Aggreagation with having
 // This query finds ingredients that contain a high amount of a specific nutrient
 // User inputs: nutrient name and minimum threshold
 async function aggregationSearch(event) {
@@ -796,5 +797,38 @@ async function aggregationSearch(event) {
         });
 
         msg.textContent = "Loaded!";
+    }
+}
+
+// Query 10: Division
+// Find ingredients that appear in every beverage recipe
+async function divisionQuery(event) {
+    event.preventDefault();
+
+    const response = await fetch('/division-common-beverages', {
+        method: 'GET'
+    });
+
+    const responseData = await response.json();
+    const tableBody = document.querySelector('#divisionResultTable tbody');
+    const msg = document.getElementById('divisionMsg');
+
+    tableBody.innerHTML = '';
+
+    if (responseData.success) {
+        if (responseData.data.length === 0) {
+            msg.textContent = "No common ingredients found in all beverages.";
+            return;
+        }
+
+        responseData.data.forEach(row => {
+            const tr = tableBody.insertRow();
+            const td = tr.insertCell(0);
+            td.textContent = row[0];
+        });
+
+        msg.textContent = "Results loaded!";
+    } else {
+        msg.textContent = "Error loading results.";
     }
 }
