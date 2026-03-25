@@ -200,8 +200,6 @@
         </table>
         <br><hr style="border-top: 1px dashed #ccc;"><br>
 
-        <br><hr style="border-top: 1px dashed #ccc;"><br>
-
         <h3>Remove Recipe (Delete)</h3>
         <p>Enter the Recipe ID to remove it from the system. 
         </p>
@@ -219,6 +217,30 @@
         </form>
         <div id="deleteResultMsg" style="margin-top: 10px; font-weight: bold;"></div>
 
+
+        <br><hr style="border-top: 1px dashed #ccc;"><br>
+
+        <h3>Dietitian Contributions (Aggregation)</h3>
+        <p>Click the button below to see how many recipes each dietitian has contributed.</p>
+        
+        <button id="countDietitianRecipesBtn" >
+            📊 View Dietitian Contributions
+        </button>
+        
+        <div id="dietitianCountMsg" style="margin-top: 10px; font-weight: bold;"></div>
+        
+        <table id="dietitianCountTable" style="margin-top: 15px; border-collapse: collapse; width: 50%; display: none;" border="1">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 8px;">Dietitian ID</th>
+                    <th style="padding: 8px;">Dietitian Name</th>
+                    <th style="padding: 8px;">Total Recipes</th>
+                </tr>
+            </thead>
+            <tbody id="dietitianCountTableBody">
+                <!-- Data will be populated here by JS -->
+            </tbody>
+        </table>
     </div>
 
     <br><hr><br> 

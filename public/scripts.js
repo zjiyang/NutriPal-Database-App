@@ -172,9 +172,10 @@ window.onload = function() {
     document.getElementById("divisionQueryForm").addEventListener("submit", divisionQuery);//Division
     
     //Dali
-    document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);
-    document.getElementById("deleteRecipeForm").addEventListener("submit", deleteRecipe); // Delete
-    fetchMaxRecipeId(); //Find the maximum ID
+    document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);        //Projection
+    document.getElementById("deleteRecipeForm").addEventListener("submit", deleteRecipe);                 //Delete
+    fetchMaxRecipeId();                                                                                   //Find the maximum ID
+    document.getElementById("countDietitianRecipesBtn").addEventListener("click", countDietitianRecipes); // Aggregation
 
     //Jiyang Section
     document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe);     //Insert
@@ -662,6 +663,64 @@ async function deleteRecipe(event) {
             fetchMaxRecipeId(); 
         } else {
             msgDiv.textContent = responseData.message || "Failed to delete. ID might not exist.";
+            msgDiv.style.color = "red";
+        }
+    } catch (error) {
+        msgDiv.textContent = "Server connection failed.";
+        msgDiv.style.color = "red";
+    }
+}
+
+// Query 6: Aggregation with GROUP BY
+// Counts the number of recipes contributed by each dietitian
+async function countDietitianRecipes() {
+    const msgDiv = document.getElementById('dietitianCountMsg');
+    const table = document.getElementById('dietitianCountTable');
+    const tbody = document.getElementById('dietitianCountTableBody');
+
+    msgDiv.textContent = "Loading data...";
+    msgDiv.style.color = "blue";
+    table.style.display = "none"; // Hide table while loading
+
+    try {
+        const response = await fetch('/api/dali/dietitian-recipe-count', {
+            method: 'GET'
+        });
+
+        const responseData = await response.json();
+
+        if (responseData.success) {
+            tbody.innerHTML = ""; // Clear old data
+
+            if (responseData.data.length === 0) {
+                msgDiv.textContent = "No recipes found in the database.";
+                msgDiv.style.color = "black";
+                return;
+            }
+
+            responseData.data.forEach(row => {
+                const tr = document.createElement("tr");
+                
+                const tdId = document.createElement("td");
+                tdId.textContent = row[0]; // Dietitian ID
+
+                const tdName = document.createElement("td");
+                tdName.textContent = row[1]; //Dietition Name
+                
+                const tdCount = document.createElement("td");
+                tdCount.textContent = row[2]; // Total Recipes
+                
+                tr.appendChild(tdId);
+                tr.appendChild(tdName);
+                tr.appendChild(tdCount);
+                tbody.appendChild(tr);
+            });
+
+            msgDiv.textContent = "Successfully loaded dietitian contributions!";
+            msgDiv.style.color = "green";
+            table.style.display = "table"; // Reveal the table
+        } else {
+            msgDiv.textContent = "Error fetching data from the database.";
             msgDiv.style.color = "red";
         }
     } catch (error) {

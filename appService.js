@@ -393,7 +393,23 @@ async function deleteRecipe(recipeId) {
     });
 }
 
-
+// Query 6: Aggregation with GROUP BY
+// Counts the number of recipes each dietitian has contributed
+async function countRecipesByDietitian() {
+    return await withOracleDB(async (connection) => {
+        const sql = `
+        SELECT r.dietitian_id, d.name, COUNT(r.recipe_id) 
+        FROM Recipe r
+        JOIN Dietitian d ON r.dietitian_id = d.dietitian_id
+        GROUP BY r.dietitian_id, d.name
+    `;
+        const result = await connection.execute(sql);
+        return result.rows;
+    }).catch((err) => {
+        console.error("Error in countRecipesByDietitian:", err);
+        return [];
+    });
+}
 
 // ==========================================================
 // 🧠 ESTHER'S SECTION: 
@@ -490,6 +506,7 @@ module.exports = {
     getDynamicIngredients,  // Projection
     getMaxRecipeId,         // Delete (Helper)
     deleteRecipe,           // Delete
+    countRecipesByDietitian,// Aggregation (GROUP BY)
 
     // --- Esther's Exports ---
     searchIngredientByNutrient, //
