@@ -273,8 +273,8 @@ INSERT INTO RecipeIncludesIngredient VALUES (4, 2, 100);
 INSERT INTO RecipeIncludesIngredient VALUES (5, 4, 50);
 
 -- 6. Matcha Latte: 
-INSERT INTO RecipeIncludesIngredient VALUES (6, 3, 180);
-INSERT INTO RecipeIncludesIngredient VALUES (6, 7, 10);
+INSERT INTO RecipeIncludesIngredient VALUES (6, 3, 180);/* 3 is almond milk, will appear in divison */
+INSERT INTO RecipeIncludesIngredient VALUES (6, 7, 10); /* Division: findCommonIngredientsInAllBeverages */
 
 -- 7. Ginger Tea: 
 INSERT INTO RecipeIncludesIngredient VALUES (7, 3, 150); 
