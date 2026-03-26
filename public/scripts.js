@@ -175,7 +175,8 @@ window.onload = function() {
     document.getElementById("projectionForm").addEventListener("submit", fetchDynamicIngredients);        //Projection
     document.getElementById("deleteRecipeForm").addEventListener("submit", deleteRecipe);                 //Delete
     fetchMaxRecipeId();                                                                                   //Find the maximum ID
-    document.getElementById("countDietitianRecipesBtn").addEventListener("click", countDietitianRecipes); // Aggregation
+    document.getElementById("countDietitianRecipesBtn").addEventListener("click", countDietitianRecipes); //Aggregation
+    document.getElementById("findMaxCalorieBtn").addEventListener("click", findMaxCalorieIngredient);     //Nested Aggregation
 
     //Jiyang Section
     document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe);     //Insert
@@ -672,7 +673,6 @@ async function deleteRecipe(event) {
 }
 
 // Query 6: Aggregation with GROUP BY
-// Counts the number of recipes contributed by each dietitian
 async function countDietitianRecipes() {
     const msgDiv = document.getElementById('dietitianCountMsg');
     const table = document.getElementById('dietitianCountTable');
@@ -721,6 +721,42 @@ async function countDietitianRecipes() {
             table.style.display = "table"; // Reveal the table
         } else {
             msgDiv.textContent = "Error fetching data from the database.";
+            msgDiv.style.color = "red";
+        }
+    } catch (error) {
+        msgDiv.textContent = "Server connection failed.";
+        msgDiv.style.color = "red";
+    }
+}
+
+// Query 7: Nested Aggregation
+async function findMaxCalorieIngredient() {
+    const msgDiv = document.getElementById('maxCalorieMsg');
+    const resultDiv = document.getElementById('maxCalorieResult');
+
+    msgDiv.textContent = "Searching for the calorie bomb...";
+    msgDiv.style.color = "blue";
+    resultDiv.style.display = "none";
+
+    try {
+        const response = await fetch('/api/dali/ingredient/max-calories', {
+            method: 'GET'
+        });
+
+        const responseData = await response.json();
+
+        if (responseData.success && responseData.data.length > 0) {
+            const ingredient = responseData.data[0]; // Expected format: [name, calories]
+            const name = ingredient[0];
+            const calories = ingredient[1];
+
+            msgDiv.textContent = "Found it!";
+            msgDiv.style.color = "green";
+            
+            resultDiv.innerHTML = `<strong>Ingredient:</strong> ${name} <br> <strong>Calories:</strong> ${calories} kcal per 100g`;
+            resultDiv.style.display = "block";
+        } else {
+            msgDiv.textContent = "No data found or empty database.";
             msgDiv.style.color = "red";
         }
     } catch (error) {

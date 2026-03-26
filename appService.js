@@ -411,6 +411,22 @@ async function countRecipesByDietitian() {
     });
 }
 
+// Query 7: Nested Aggregation
+async function getMaxCalorieIngredient() {
+    return await withOracleDB(async (connection) => {
+        const sql = `
+            SELECT name, calories 
+            FROM Ingredient 
+            WHERE calories = (SELECT MAX(calories) FROM Ingredient)
+        `;
+        const result = await connection.execute(sql);
+        return result.rows;
+    }).catch((err) => {
+        console.error("Error in getMaxCalorieIngredient:", err);
+        return null;
+    });
+}
+
 // ==========================================================
 // 🧠 ESTHER'S SECTION: 
 // ==========================================================
@@ -507,6 +523,7 @@ module.exports = {
     getMaxRecipeId,         // Delete (Helper)
     deleteRecipe,           // Delete
     countRecipesByDietitian,// Aggregation (GROUP BY)
+    getMaxCalorieIngredient, // Nested Aggregation
 
     // --- Esther's Exports ---
     searchIngredientByNutrient, //
