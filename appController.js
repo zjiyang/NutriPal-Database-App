@@ -218,6 +218,16 @@ router.get('/api/dali/dietitian-recipe-count', async (req, res) => {
     }
 });
 
+// Query 7: Nested Aggregation
+router.get('/api/dali/ingredient/max-calories', async (req, res) => {
+    const result = await appService.getMaxCalorieIngredient();
+
+    if (result) {
+        res.json({ success: true, data: result });
+    } else {
+        res.status(500).json({ success: false, message: "Failed to fetch max calorie ingredient." });
+    }
+});
 
 // ==========================================================
 // 🧠 ESTHER'S SECTION: Advanced Nutrition Analysis Routes
