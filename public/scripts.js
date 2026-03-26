@@ -753,7 +753,7 @@ async function findMaxCalorieIngredient() {
             msgDiv.textContent = "Found it!";
             msgDiv.style.color = "green";
             
-            resultDiv.innerHTML = `<strong>Ingredient:</strong> ${name} <br> <strong>Calories:</strong> ${calories} kcal`;
+            resultDiv.innerHTML = `<strong>Ingredient:</strong> ${name} <br> <strong>Calories:</strong> ${calories} kcal per 100g`;
             resultDiv.style.display = "block";
         } else {
             msgDiv.textContent = "No data found or empty database.";
