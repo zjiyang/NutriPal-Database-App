@@ -111,7 +111,9 @@ async function insertRecipe(recipe_id, name, cookTime, spiceLevel, price, dietit
 async function fetchAllRecipes() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT recipe_id, name, cookTime, spiceLevel, price, dietitian_id FROM Recipe`
+            `SELECT recipe_id, name, cookTime, spiceLevel, price, dietitian_id
+             FROM Recipe
+             ORDER BY recipe_id ASC`
         );
         return result.rows;
     }).catch(() => []);
