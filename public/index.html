@@ -140,18 +140,34 @@
     
     </div>
 
+    <br><hr><br>
+
     <div id="dali-section">
         <h2>Ingredient & Staff Statistics (Dali)</h2>
-
         <h3>Ingredient Custom View</h3>
-        <p>Please select the specific information you want to see about our ingredients:</p>
+        <p>Please select the columns you want to see. <strong>The numbers indicate your display order:</strong></p>
         
         <form id="projectionForm">
-            <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 15px; font-size: 15px; font-weight: 500; color: #555;">
-                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="name" checked> Name</label>
-                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="calories"> Calories</label>
-                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="originRegion"> Origin Region</label>
-                <label style="cursor: pointer;"><input type="checkbox" class="proj-checkbox" value="allergenFlag"> Allergen Info</label>
+            <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #555;">
+                <label style="cursor: pointer;">
+                    <input type="checkbox" class="proj-checkbox" value="name"> Name
+                    <span class="order-badge" data-val="name" style="display: none; background: #ff9800; color: white; border-radius: 50%; padding: 1px 7px; font-size: 12px; margin-left: 4px; font-weight: bold;"></span>
+                </label>
+                
+                <label style="cursor: pointer;">
+                    <input type="checkbox" class="proj-checkbox" value="calories"> Calories
+                    <span class="order-badge" data-val="calories" style="display: none; background: #ff9800; color: white; border-radius: 50%; padding: 1px 7px; font-size: 12px; margin-left: 4px; font-weight: bold;"></span>
+                </label>
+                
+                <label style="cursor: pointer;">
+                    <input type="checkbox" class="proj-checkbox" value="originRegion"> Origin Region
+                    <span class="order-badge" data-val="originRegion" style="display: none; background: #ff9800; color: white; border-radius: 50%; padding: 1px 7px; font-size: 12px; margin-left: 4px; font-weight: bold;"></span>
+                </label>
+                
+                <label style="cursor: pointer;">
+                    <input type="checkbox" class="proj-checkbox" value="allergenFlag"> Allergen Info
+                    <span class="order-badge" data-val="allergenFlag" style="display: none; background: #ff9800; color: white; border-radius: 50%; padding: 1px 7px; font-size: 12px; margin-left: 4px; font-weight: bold;"></span>
+                </label>
             </div>
             
             <button type="submit">View Selected Columns</button>
@@ -168,11 +184,10 @@
         <br><hr style="border-top: 1px dashed #ccc;"><br>
 
         <h3>Remove Recipe (Delete)</h3>
-        <p>Enter the Recipe ID to remove it from the system. 
-        </p>
+        <p>Enter the Recipe ID to remove it from the system.</p>
         
         <p style="color: #0056b3; font-size: 0.9em; margin-bottom: 10px;">
-            ℹ️ The highest Recipe ID currently in the database is: <strong id="maxRecipeIdDisplay">Loading...</strong>
+            The highest Recipe ID currently in the database is: <strong id="maxRecipeIdDisplay">Loading...</strong>
         </p>
 
         <form id="deleteRecipeForm">
@@ -211,17 +226,17 @@
 
         <br><hr style="border-top: 1px dashed #ccc;"><br>
 
-        <h3>Highest Calorie Ingredient (Nested Aggregation)</h3>
-        <p>Find the ingredient with the highest calorie count in our database.</p>
+        <h3>Quick Meal Expert (Nested Aggregation with GROUP BY)</h3>
+        <p>Find the dietitian whose recipes have the lowest average cook time.</p>
         
-        <button id="findMaxCalorieBtn">
-            Find Highest Calorie Ingredient
+        <button id="findFastestDietitianBtn">
+            Find Quick Meal Expert
         </button>
         
-        <div id="maxCalorieMsg" style="margin-top: 10px;"></div>
+        <div id="fastestDietitianMsg" style="margin-top: 10px;"></div>
         
-        <div id="maxCalorieResult" style="margin-top: 15px; display: none;">
-            </div>
+        <div id="fastestDietitianResult" style="margin-top: 15px; display: none;">
+        </div>
     </div>
 
     <br><hr><br> 

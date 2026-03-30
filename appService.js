@@ -339,8 +339,8 @@ async function countRecipesByDietitian() {
     return await withOracleDB(async (connection) => {
         const sql = `
         SELECT r.dietitian_id, d.name, COUNT(r.recipe_id) 
-        FROM Recipe r
-        JOIN Dietitian d ON r.dietitian_id = d.dietitian_id
+        FROM Recipe r, Dietitian d
+        WHERE r.dietitian_id = d.dietitian_id
         GROUP BY r.dietitian_id, d.name
     `;
         const result = await connection.execute(sql);
@@ -351,18 +351,25 @@ async function countRecipesByDietitian() {
     });
 }
 
-// Query 7: Nested Aggregation
-async function getMaxCalorieIngredient() {
+// Query 7: Nested Aggregation with GROUP BY
+// Finds the dietitian with the lowest average cook time across their recipes.
+async function getFastestDietitian() {
     return await withOracleDB(async (connection) => {
         const sql = `
-            SELECT name, calories 
-            FROM Ingredient 
-            WHERE calories = (SELECT MAX(calories) FROM Ingredient)
+            SELECT d.name, AVG(r.cookTime) AS avg_cook_time
+            FROM Dietitian d, Recipe r
+            WHERE d.dietitian_id = r.dietitian_id
+            GROUP BY d.dietitian_id, d.name
+            HAVING AVG(r.cookTime) <= ALL (
+                SELECT AVG(cookTime)
+                FROM Recipe
+                GROUP BY dietitian_id
+            )
         `;
         const result = await connection.execute(sql);
         return result.rows;
     }).catch((err) => {
-        console.error("Error in getMaxCalorieIngredient:", err);
+        console.error("Error in getFastestDietitian:", err);
         return null;
     });
 }
@@ -460,7 +467,7 @@ module.exports = {
     getMaxRecipeId,         // Delete (Helper)
     deleteRecipe,           // Delete
     countRecipesByDietitian,// Aggregation (GROUP BY)
-    getMaxCalorieIngredient, // Nested Aggregation
+    getFastestDietitian,    // Nested Aggregation with GROUP BY
 
     // --- Esther's Exports ---
     searchIngredientByNutrient, //

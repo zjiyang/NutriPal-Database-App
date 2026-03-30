@@ -55,7 +55,10 @@ window.onload = function() {
     document.getElementById("deleteRecipeForm").addEventListener("submit", deleteRecipe);                 //Delete
     fetchMaxRecipeId();                                                                                   //Find the maximum ID
     document.getElementById("countDietitianRecipesBtn").addEventListener("click", countDietitianRecipes); //Aggregation
-    document.getElementById("findMaxCalorieBtn").addEventListener("click", findMaxCalorieIngredient);     //Nested Aggregation
+    document.getElementById("findFastestDietitianBtn").addEventListener("click", findFastestDietitian);   //Nested Aggregation with GROUP BY
+    document.querySelectorAll('.proj-checkbox').forEach(cb => {
+        cb.addEventListener('change', handleProjectionCheckboxChange);
+    });                                                                                                   //Projection Order
 
     //Jiyang Section
     document.getElementById('insertRecipeId').addEventListener('input', validateRecipeIdLive);      //Insert
@@ -608,13 +611,40 @@ async function searchRecipes() {
 // 🎨 DALI'S SECTION
 // ==========================================================
 
+// Query 4: Projection
+
+let selectedProjectionOrder = [];
+
+function handleProjectionCheckboxChange(event) {
+    const checkbox = event.target;
+    const val = checkbox.value;
+
+    if (checkbox.checked) {
+        selectedProjectionOrder.push(val);
+    } else {
+        selectedProjectionOrder = selectedProjectionOrder.filter(item => item !== val);
+    }
+    document.querySelectorAll('.proj-checkbox').forEach(cb => {
+        const currentVal = cb.value;
+        const currentBadge = cb.parentElement.querySelector('.order-badge');
+        const index = selectedProjectionOrder.indexOf(currentVal);
+
+        if (index !== -1) {
+            currentBadge.textContent = index + 1; 
+            currentBadge.style.display = 'inline';
+        } else {
+            currentBadge.style.display = 'none'; 
+        }
+    });
+}
+
+
 async function fetchDynamicIngredients(event) {
     event.preventDefault(); 
 
     const msgDiv = document.getElementById("projectionMsg");
     
-    const checkboxes = document.querySelectorAll('.proj-checkbox:checked');
-    const selectedColumns = Array.from(checkboxes).map(cb => cb.value);
+    const selectedColumns = selectedProjectionOrder;
 
     if (selectedColumns.length === 0) {
         msgDiv.textContent = "Please select at least one column!";
@@ -671,6 +701,8 @@ function buildProjectionTable(columns, data) {
     });
 }
 
+// Query 5: Delete
+
 async function fetchMaxRecipeId() {
     const displayElem = document.getElementById("maxRecipeIdDisplay");
     try {
@@ -687,13 +719,14 @@ async function fetchMaxRecipeId() {
     }
 }
 
+
 async function deleteRecipe(event) {
     event.preventDefault();
 
     const recipeId = document.getElementById('deleteRecipeId').value;
     const msgDiv = document.getElementById('deleteResultMsg');
 
-    if (!confirm(`Are you sure you want to delete Recipe ID: ${recipeId}? This action cannot be undone.`)) {
+    if (!confirm(`Are you sure you want to delete Recipe ID: ${recipeId}? \n\nNote: Its specific ingredient measurements will also be permanently removed.`)) {
         return; 
     }
 
@@ -708,7 +741,7 @@ async function deleteRecipe(event) {
         const responseData = await response.json();
 
         if (responseData.success) {
-            msgDiv.textContent = `Success! Recipe ${recipeId} has been removed.`;
+            msgDiv.textContent = `Success! Recipe ${recipeId} and its associated records have been removed.`;
             msgDiv.style.color = "green";
             document.getElementById('deleteRecipeId').value = ""; 
             
@@ -781,31 +814,35 @@ async function countDietitianRecipes() {
 }
 
 // Query 7: Nested Aggregation
-async function findMaxCalorieIngredient() {
-    const msgDiv = document.getElementById('maxCalorieMsg');
-    const resultDiv = document.getElementById('maxCalorieResult');
+async function findFastestDietitian() {
+    const msgDiv = document.getElementById('fastestDietitianMsg');
+    const resultDiv = document.getElementById('fastestDietitianResult');
 
-    msgDiv.textContent = "Searching for the calorie bomb...";
+    msgDiv.textContent = "Analyzing all recipes...";
     msgDiv.style.color = "blue";
     resultDiv.style.display = "none";
 
     try {
-        const response = await fetch('/api/dali/ingredient/max-calories', {
+        const response = await fetch('/api/dali/dietitian/fastest', {
             method: 'GET'
         });
 
         const responseData = await response.json();
 
         if (responseData.success && responseData.data.length > 0) {
-            const ingredient = responseData.data[0]; // Expected format: [name, calories]
-            const name = ingredient[0];
-            const calories = ingredient[1];
+            const data = responseData.data[0]; // Expected format: [Dietitian Name, Avg Cook Time]
+            const dietitianName = data[0];
+            const avgTime = Number(data[1]).toFixed(1); // Format to 1 decimal place
 
-            msgDiv.textContent = "Found it!";
+            msgDiv.textContent = "Found our Quick Meal Expert!";
             msgDiv.style.color = "green";
             
-            resultDiv.innerHTML = `<strong>Ingredient:</strong> ${name} <br> <strong>Calories:</strong> ${calories} kcal per 100g`;
+            resultDiv.innerHTML = `<strong>Dietitian:</strong> ${dietitianName} <br> <strong>Average Cook Time:</strong> ${avgTime} minutes`;
             resultDiv.style.display = "block";
+            // Add a little styling to make it pop like a highlighted expert
+            resultDiv.style.backgroundColor = "#f0f8ff"; 
+            resultDiv.style.padding = "10px";
+            resultDiv.style.borderLeft = "4px solid #0056b3";
         } else {
             msgDiv.textContent = "No data found or empty database.";
             msgDiv.style.color = "red";
