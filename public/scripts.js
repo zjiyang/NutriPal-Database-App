@@ -612,6 +612,8 @@ async function searchRecipes() {
 // 🎨 DALI'S SECTION
 // ==========================================================
 
+// Query 4: Projection
+
 let selectedProjectionOrder = [];
 
 function handleProjectionCheckboxChange(event) {
@@ -700,6 +702,8 @@ function buildProjectionTable(columns, data) {
     });
 }
 
+// Query 5: Delete
+
 async function fetchMaxRecipeId() {
     const displayElem = document.getElementById("maxRecipeIdDisplay");
     try {
@@ -716,13 +720,14 @@ async function fetchMaxRecipeId() {
     }
 }
 
+
 async function deleteRecipe(event) {
     event.preventDefault();
 
     const recipeId = document.getElementById('deleteRecipeId').value;
     const msgDiv = document.getElementById('deleteResultMsg');
 
-    if (!confirm(`Are you sure you want to delete Recipe ID: ${recipeId}? This action cannot be undone.`)) {
+    if (!confirm(`Are you sure you want to delete Recipe ID: ${recipeId}? \n\nNote: Its specific ingredient measurements will also be permanently removed.`)) {
         return; 
     }
 
@@ -737,7 +742,7 @@ async function deleteRecipe(event) {
         const responseData = await response.json();
 
         if (responseData.success) {
-            msgDiv.textContent = `Success! Recipe ${recipeId} has been removed.`;
+            msgDiv.textContent = `Success! Recipe ${recipeId} and its associated records have been removed.`;
             msgDiv.style.color = "green";
             document.getElementById('deleteRecipeId').value = ""; 
             
