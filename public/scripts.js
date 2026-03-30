@@ -55,8 +55,7 @@ window.onload = function() {
     document.getElementById("deleteRecipeForm").addEventListener("submit", deleteRecipe);                 //Delete
     fetchMaxRecipeId();                                                                                   //Find the maximum ID
     document.getElementById("countDietitianRecipesBtn").addEventListener("click", countDietitianRecipes); //Aggregation
-    document.getElementById("findMaxCalorieBtn").addEventListener("click", findMaxCalorieIngredient);     //Nested Aggregation
-
+    document.getElementById("findFastestDietitianBtn").addEventListener("click", findFastestDietitian);   //Nested Aggregation with GROUP BY
     document.querySelectorAll('.proj-checkbox').forEach(cb => {
         cb.addEventListener('change', handleProjectionCheckboxChange);
     });                                                                                                   //Projection Order
@@ -815,31 +814,35 @@ async function countDietitianRecipes() {
 }
 
 // Query 7: Nested Aggregation
-async function findMaxCalorieIngredient() {
-    const msgDiv = document.getElementById('maxCalorieMsg');
-    const resultDiv = document.getElementById('maxCalorieResult');
+async function findFastestDietitian() {
+    const msgDiv = document.getElementById('fastestDietitianMsg');
+    const resultDiv = document.getElementById('fastestDietitianResult');
 
-    msgDiv.textContent = "Searching for the calorie bomb...";
+    msgDiv.textContent = "Analyzing all recipes...";
     msgDiv.style.color = "blue";
     resultDiv.style.display = "none";
 
     try {
-        const response = await fetch('/api/dali/ingredient/max-calories', {
+        const response = await fetch('/api/dali/dietitian/fastest', {
             method: 'GET'
         });
 
         const responseData = await response.json();
 
         if (responseData.success && responseData.data.length > 0) {
-            const ingredient = responseData.data[0]; // Expected format: [name, calories]
-            const name = ingredient[0];
-            const calories = ingredient[1];
+            const data = responseData.data[0]; // Expected format: [Dietitian Name, Avg Cook Time]
+            const dietitianName = data[0];
+            const avgTime = Number(data[1]).toFixed(1); // Format to 1 decimal place
 
-            msgDiv.textContent = "Found it!";
+            msgDiv.textContent = "Found our Quick Meal Expert!";
             msgDiv.style.color = "green";
             
-            resultDiv.innerHTML = `<strong>Ingredient:</strong> ${name} <br> <strong>Calories:</strong> ${calories} kcal per 100g`;
+            resultDiv.innerHTML = `<strong>Dietitian:</strong> ${dietitianName} <br> <strong>Average Cook Time:</strong> ${avgTime} minutes`;
             resultDiv.style.display = "block";
+            // Add a little styling to make it pop like a highlighted expert
+            resultDiv.style.backgroundColor = "#f0f8ff"; 
+            resultDiv.style.padding = "10px";
+            resultDiv.style.borderLeft = "4px solid #0056b3";
         } else {
             msgDiv.textContent = "No data found or empty database.";
             msgDiv.style.color = "red";
