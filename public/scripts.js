@@ -57,6 +57,10 @@ window.onload = function() {
     document.getElementById("countDietitianRecipesBtn").addEventListener("click", countDietitianRecipes); //Aggregation
     document.getElementById("findMaxCalorieBtn").addEventListener("click", findMaxCalorieIngredient);     //Nested Aggregation
 
+    document.querySelectorAll('.proj-checkbox').forEach(cb => {
+        cb.addEventListener('change', handleProjectionCheckboxChange);
+    });                                                                                                   //Projection Order
+
     //Jiyang Section
     document.getElementById('insertRecipeId').addEventListener('input', validateRecipeIdLive);      //Insert
     document.getElementById('insertRecipeName').addEventListener('input', validateRecipeNameLive);  //Insert
@@ -608,13 +612,38 @@ async function searchRecipes() {
 // 🎨 DALI'S SECTION
 // ==========================================================
 
+let selectedProjectionOrder = [];
+
+function handleProjectionCheckboxChange(event) {
+    const checkbox = event.target;
+    const val = checkbox.value;
+
+    if (checkbox.checked) {
+        selectedProjectionOrder.push(val);
+    } else {
+        selectedProjectionOrder = selectedProjectionOrder.filter(item => item !== val);
+    }
+    document.querySelectorAll('.proj-checkbox').forEach(cb => {
+        const currentVal = cb.value;
+        const currentBadge = cb.parentElement.querySelector('.order-badge');
+        const index = selectedProjectionOrder.indexOf(currentVal);
+
+        if (index !== -1) {
+            currentBadge.textContent = index + 1; 
+            currentBadge.style.display = 'inline';
+        } else {
+            currentBadge.style.display = 'none'; 
+        }
+    });
+}
+
+
 async function fetchDynamicIngredients(event) {
     event.preventDefault(); 
 
     const msgDiv = document.getElementById("projectionMsg");
     
-    const checkboxes = document.querySelectorAll('.proj-checkbox:checked');
-    const selectedColumns = Array.from(checkboxes).map(cb => cb.value);
+    const selectedColumns = selectedProjectionOrder;
 
     if (selectedColumns.length === 0) {
         msgDiv.textContent = "Please select at least one column!";
