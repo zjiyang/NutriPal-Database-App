@@ -36,136 +36,15 @@ async function checkDbConnection() {
     });
 }
 
-// Fetches data from the demotable and displays it.
-async function fetchAndDisplayUsers() {
-    const tableElement = document.getElementById('demotable');
-    const tableBody = tableElement.querySelector('tbody');
-
-    const response = await fetch('/demotable', {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const demotableContent = responseData.data;
-
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
-
-    demotableContent.forEach(user => {
-        const row = tableBody.insertRow();
-        user.forEach((field, index) => {
-            const cell = row.insertCell(index);
-            cell.textContent = field;
-        });
-    });
-}
-
-// This function resets or initializes the demotable.
-async function resetDemotable() {
-    const response = await fetch("/initiate-demotable", {
-        method: 'POST'
-    });
-    const responseData = await response.json();
-
-    if (responseData.success) {
-        const messageElement = document.getElementById('resetResultMsg');
-        messageElement.textContent = "demotable initiated successfully!";
-        fetchTableData();
-    } else {
-        alert("Error initiating table!");
-    }
-}
-
-// Inserts new records into the demotable.
-async function insertDemotable(event) {
-    event.preventDefault();
-
-    const idValue = document.getElementById('insertId').value;
-    const nameValue = document.getElementById('insertName').value;
-
-    const response = await fetch('/insert-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            id: idValue,
-            name: nameValue
-        })
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('insertResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Data inserted successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error inserting data!";
-    }
-}
-
-// Updates names in the demotable.
-async function updateNameDemotable(event) {
-    event.preventDefault();
-
-    const oldNameValue = document.getElementById('updateOldName').value;
-    const newNameValue = document.getElementById('updateNewName').value;
-
-    const response = await fetch('/update-name-demotable', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            oldName: oldNameValue,
-            newName: newNameValue
-        })
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('updateNameResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Name updated successfully!";
-        fetchTableData();
-    } else {
-        messageElement.textContent = "Error updating name!";
-    }
-}
-
-// Counts rows in the demotable.
-// Modify the function accordingly if using different aggregate functions or procedures.
-async function countDemotable() {
-    const response = await fetch("/count-demotable", {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('countResultMsg');
-
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `The number of tuples in demotable: ${tupleCount}`;
-    } else {
-        alert("Error in count demotable!");
-    }
-}
-
+//delete 2
 
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
 window.onload = function() {
     checkDbConnection();
-    fetchTableData();
-    document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
-    document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
-
+    // delete 4
+  
     //Esther
     document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
     document.getElementById("aggregationSearch").addEventListener("submit", aggregationSearch); //Aggregtion with having
@@ -179,6 +58,11 @@ window.onload = function() {
     document.getElementById("findMaxCalorieBtn").addEventListener("click", findMaxCalorieIngredient);     //Nested Aggregation
 
     //Jiyang Section
+    document.getElementById('insertRecipeId').addEventListener('input', validateRecipeIdLive);      //Insert
+    document.getElementById('insertRecipeName').addEventListener('input', validateRecipeNameLive);  //Insert
+    document.getElementById('insertCookTime').addEventListener('input', validateCookTimeLive);      //Insert
+    document.getElementById('insertPrice').addEventListener('input', validatePriceLive);            //Insert
+    document.getElementById('insertDietitianId').addEventListener('input', validateDietitianIdLive);//Insert
     document.getElementById("insertRecipeBtn").addEventListener("click", insertRecipe);     //Insert
     document.getElementById("loadRecipesBtn").addEventListener("click", loadRecipes);       //Update
     document.getElementById("updateRecipeBtn").addEventListener("click", updateRecipe);     //Update
@@ -217,50 +101,217 @@ window.onload = function() {
         document.getElementById('searchRecipeMsg').textContent = '';
         document.getElementById('searchResultsContainer').innerHTML = '';
     });
+
 };
 
-// General function to refresh the displayed table data. 
-// You can invoke this after any table-modifying operation to keep consistency.
-function fetchTableData() {
-    fetchAndDisplayUsers();
-}
+//delete 3
+
 
 // ==========================================================
 // 🚀 JIYANG'S SECTION
 // ==========================================================
 
 // Insert
+function setHelpMessage(elementId, message, color) {
+    const elem = document.getElementById(elementId);
+    elem.textContent = message;
+    elem.style.color = color;
+}
+
+function resetInsertFieldHelpMessages() {
+    setHelpMessage('insertRecipeIdHelp', 'Required. Whole numbers only.', '#666');
+    setHelpMessage('insertRecipeNameHelp', 'Required. Up to 20 characters.', '#666');
+    setHelpMessage('insertCookTimeHelp', 'Optional. Whole number of minutes only.', '#666');
+    setHelpMessage('insertSpiceLevelHelp', 'Optional. Select a spice level.', '#666');
+    setHelpMessage('insertPriceHelp', 'Optional. Valid number only, e.g. 12.99.', '#666');
+    setHelpMessage('insertDietitianIdHelp', 'Required. Whole numbers only. Must match an existing Dietitian ID.', '#666');
+}
+
+function isPositiveInteger(value) {
+    return /^\d+$/.test(value) && Number(value) > 0;
+}
+
+function isNonNegativeNumber(value) {
+    return /^(?:\d+|\d+\.\d+)$/.test(value) && Number(value) >= 0;
+}
+
+function validateRecipeIdLive() {
+    const value = document.getElementById('insertRecipeId').value.trim();
+
+    if (value === '') {
+        setHelpMessage('insertRecipeIdHelp', 'Recipe ID is required.', 'red');
+        return false;
+    }
+
+    if (!isPositiveInteger(value)) {
+        setHelpMessage('insertRecipeIdHelp', 'Recipe ID must be a positive integer.', 'red');
+        return false;
+    }
+
+    setHelpMessage('insertRecipeIdHelp', 'Looks good.', 'green');
+    return true;
+}
+
+function validateRecipeNameLive() {
+    const value = document.getElementById('insertRecipeName').value.trim();
+
+    if (value === '') {
+        setHelpMessage('insertRecipeNameHelp', 'Recipe Name is required.', 'red');
+        return false;
+    }
+
+    if (value.length > 20) {
+        setHelpMessage('insertRecipeNameHelp', 'Recipe Name must be 20 characters or fewer.', 'red');
+        return false;
+    }
+
+    setHelpMessage('insertRecipeNameHelp', 'Looks good.', 'green');
+    return true;
+}
+
+function validateCookTimeLive() {
+    const value = document.getElementById('insertCookTime').value.trim();
+
+    if (value === '') {
+        setHelpMessage('insertCookTimeHelp', 'Optional. Whole number of minutes only.', '#666');
+        return true;
+    }
+
+    if (!isPositiveInteger(value)) {
+        setHelpMessage('insertCookTimeHelp', 'Cook Time must be a positive integer.', 'red');
+        return false;
+    }
+
+    setHelpMessage('insertCookTimeHelp', 'Looks good.', 'green');
+    return true;
+}
+
+function validatePriceLive() {
+    const value = document.getElementById('insertPrice').value.trim();
+
+    if (value === '') {
+        setHelpMessage('insertPriceHelp', 'Optional. Valid number only, e.g. 12.99.', '#666');
+        return true;
+    }
+
+    if (!isNonNegativeNumber(value)) {
+        setHelpMessage('insertPriceHelp', 'Price must be a valid non-negative number.', 'red');
+        return false;
+    }
+
+    setHelpMessage('insertPriceHelp', 'Looks good.', 'green');
+    return true;
+}
+
+function validateDietitianIdLive() {
+    const value = document.getElementById('insertDietitianId').value.trim();
+
+    if (value === '') {
+        setHelpMessage('insertDietitianIdHelp', 'Dietitian ID is required.', 'red');
+        return false;
+    }
+
+    if (!isPositiveInteger(value)) {
+        setHelpMessage('insertDietitianIdHelp', 'Dietitian ID must be a positive integer.', 'red');
+        return false;
+    }
+
+    setHelpMessage('insertDietitianIdHelp', 'Format looks good. It must also match an existing Dietitian ID.', 'green');
+    return true;
+}
+
+function validateInsertRecipeInputs(recipe_id, name, cookTime, price, dietitian_id) {
+    const recipeIdOk = validateRecipeIdLive();
+    const nameOk = validateRecipeNameLive();
+    const cookTimeOk = validateCookTimeLive();
+    const priceOk = validatePriceLive();
+    const dietitianIdOk = validateDietitianIdLive();
+
+    if (!recipeIdOk) {
+        if (recipe_id === '') return 'Recipe ID is required.';
+        return 'Recipe ID must be a positive integer.';
+    }
+
+    if (!nameOk) {
+        if (name === '') return 'Recipe Name is required.';
+        return 'Recipe Name must be 20 characters or fewer.';
+    }
+
+    if (!cookTimeOk) {
+        return 'Cook Time must be a positive integer.';
+    }
+
+    if (!priceOk) {
+        return 'Price must be a valid non-negative number.';
+    }
+
+    if (!dietitianIdOk) {
+        if (dietitian_id === '') return 'Dietitian ID is required.';
+        return 'Dietitian ID must be a positive integer.';
+    }
+
+    return null;
+}
+
 async function insertRecipe() {
-    const recipe_id    = document.getElementById('insertRecipeId').value.trim();
-    const name         = document.getElementById('insertRecipeName').value.trim();
-    const cookTime     = document.getElementById('insertCookTime').value.trim();
-    const spiceLevel   = document.getElementById('insertSpiceLevel').value;
-    const price        = document.getElementById('insertPrice').value.trim();
+    const recipe_id = document.getElementById('insertRecipeId').value.trim();
+    const name = document.getElementById('insertRecipeName').value.trim();
+    const cookTime = document.getElementById('insertCookTime').value.trim();
+    const spiceLevel = document.getElementById('insertSpiceLevel').value;
+    const price = document.getElementById('insertPrice').value.trim();
     const dietitian_id = document.getElementById('insertDietitianId').value.trim();
     const messageElement = document.getElementById('insertRecipeMsg');
 
-    if (!recipe_id || !name || !dietitian_id) {
+    const validationError = validateInsertRecipeInputs(
+        recipe_id,
+        name,
+        cookTime,
+        price,
+        dietitian_id
+    );
+
+    if (validationError) {
         messageElement.style.color = 'red';
-        messageElement.textContent = "Recipe ID, Name, and Dietitian ID are required.";
+        messageElement.textContent = validationError;
         return;
     }
 
-    const response = await fetch('/insert-recipe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            recipe_id,
-            name,
-            cookTime:   cookTime   || null,
-            spiceLevel: spiceLevel || null,
-            price:      price      || null,
-            dietitian_id
-        })
-    });
+    try {
+        const response = await fetch('/insert-recipe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                recipe_id: Number(recipe_id),
+                name,
+                cookTime: cookTime ? Number(cookTime) : null,
+                spiceLevel: spiceLevel || null,
+                price: price ? Number(price) : null,
+                dietitian_id: Number(dietitian_id)
+            })
+        });
 
-    const responseData = await response.json();
-    messageElement.style.color = responseData.success ? 'green' : 'red';
-    messageElement.textContent = responseData.message;
+        const responseData = await response.json();
+        messageElement.style.color = responseData.success ? 'green' : 'red';
+        messageElement.textContent = responseData.message;
+
+        if (!responseData.success && responseData.message.includes('Dietitian')) {
+            setHelpMessage('insertDietitianIdHelp', responseData.message, 'red');
+        }
+
+        if (responseData.success) {
+            document.getElementById('insertRecipeId').value = '';
+            document.getElementById('insertRecipeName').value = '';
+            document.getElementById('insertCookTime').value = '';
+            document.getElementById('insertSpiceLevel').value = '';
+            document.getElementById('insertPrice').value = '';
+            document.getElementById('insertDietitianId').value = '';
+
+            resetInsertFieldHelpMessages();
+        }
+    } catch (error) {
+        messageElement.style.color = 'red';
+        messageElement.textContent = 'Server connection failed.';
+    }
 }
 
 // Update

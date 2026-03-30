@@ -22,63 +22,8 @@
         <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
     </h1>
 
-    <br><hr><br> <!-- ========================================================================= -->
+    <!-- delete 1-->
 
-    <!-- Show 'Demotable'. 
-        Data will be fetched and inserted here dynamically using JavaScript. -->
-    <h2>Show Demotable</h2>
-    <table id="demotable" border="1">
-        <thead>
-            <tr>
-                <!--Table head, need to be adjusted accordingly to align with your own.-->
-                <th>ID</th>
-                <th>Name</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2>Reset Demotable</h2>
-    <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
-    <button id="resetDemotable"> reset </button> <br>
-    <!-- A placeholder to display messages related to the reset operation. -->
-    <div id="resetResultMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2> Insert Values into DemoTable </h2>
-    <form id="insertDemotable">
-        ID: <input type="number" id="insertId" placeholder="Enter ID" required> <br><br>
-        Name: <input type="text" id="insertName" placeholder="Enter Name" maxlength="20"> <br><br>
-
-        <button type="submit"> insert </button> <br>
-    </form>
-    <div id="insertResultMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2>Update Name in DemoTable</h2>
-    <p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
-    <form id="updataNameDemotable">
-        Old Name: <input type="text" id="updateOldName" placeholder="Enter Old Name" required> <br><br>
-        New Name: <input type="text" id="updateNewName" placeholder="Enter New Name" maxlength="20"> <br><br>
-
-        <button type="submit"> update </button> <br>
-    </form>
-    <!-- A placeholder to display messages related to the update operation. -->
-    <div id="updateNameResultMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2>Count the Tuples in DemoTable</h2>
-    <button id="countDemotable"> count </button> <br><br>
-    <!-- A placeholder to display the count result. -->
-    <div id="countResultMsg"></div> <br>
-    
-    <br><hr><br> 
 
     <div id="jiyang-section">
         <h2>Recipe Management (Jiyang)</h2>
@@ -87,9 +32,21 @@
         <h3>Insert New Recipe</h3>
         <p>Add a new recipe. The Dietitian ID must already exist in the system.</p>
         <div>
-            Recipe ID: <input type="number" id="insertRecipeId" placeholder="e.g. 11" required> <br>
-            Name: <input type="text" id="insertRecipeName" placeholder="e.g. Salad Bowl" maxlength="20" required> <br>
-            Cook Time (min): <input type="number" id="insertCookTime" placeholder="e.g. 30"> <br>
+            Recipe ID:
+            <input type="text" id="insertRecipeId" placeholder="e.g. 11"> <br>
+            <small id="insertRecipeIdHelp" style="color: #666;">Required. Whole numbers only.</small>
+            <br><br>
+
+            Name:
+            <input type="text" id="insertRecipeName" placeholder="e.g. Salad Bowl" maxlength="20"> <br>
+            <small id="insertRecipeNameHelp" style="color: #666;">Required. Up to 20 characters.</small>
+            <br><br>
+
+            Cook Time (min):
+            <input type="text" id="insertCookTime" placeholder="e.g. 30"> <br>
+            <small id="insertCookTimeHelp" style="color: #666;">Optional. Whole number of minutes only.</small>
+            <br><br>
+
             Spice Level:
             <select id="insertSpiceLevel">
                 <option value="">-- Select --</option>
@@ -98,12 +55,22 @@
                 <option value="Medium">Medium</option>
                 <option value="High">High</option>
             </select> <br>
-            Price ($): <input type="number" id="insertPrice" placeholder="e.g. 12.99" step="0.01"> <br>
-            Dietitian ID: <input type="number" id="insertDietitianId" placeholder="e.g. 1 (must exist)" required> <br><br>
-            <button id="insertRecipeBtn">Insert Recipe</button>
+            <small id="insertSpiceLevelHelp" style="color: #666;">Optional. Select a spice level.</small>
+            <br><br>
+
+            Price ($):
+            <input type="text" id="insertPrice" placeholder="e.g. 12.99"> <br>
+            <small id="insertPriceHelp" style="color: #666;">Optional. Valid number only, e.g. 12.99.</small>
+            <br><br>
+
+            Dietitian ID:
+            <input type="text" id="insertDietitianId" placeholder="e.g. 1 (must exist)"> <br>
+            <small id="insertDietitianIdHelp" style="color: #666;">Required. Whole numbers only. Must match an existing Dietitian ID.</small>
+            <br><br>
+
+            <button id="insertRecipeBtn" type="button">Insert Recipe</button>
         </div>
         <div id="insertRecipeMsg"></div>
-    
         <br><hr><br>
     
         <!-- UPDATE -->
@@ -159,8 +126,8 @@
                     <input type="text" class="condition-value" placeholder="Enter keyword (e.g. almond)">
                 </span>
                 <span class="and-or-buttons">
-                    <button onclick="addCondition('AND')">+ AND</button>
-                    <button onclick="addCondition('OR')">+ OR</button>
+                    <button type="button" onclick="addCondition('AND')">+ AND</button>
+                    <button type="button" onclick="addCondition('OR')">+ OR</button>
                 </span>
             </div>
         </div>
@@ -307,9 +274,7 @@
             <tbody></tbody>
         </table>
 
-        <div id="aggMsg"></div>
-
-        </div> <!-- code insert ending query 9-->
+        <div id="aggMsg"></div>  <!-- code insert ending query 9-->
     
         <br><hr><br> <!-- ========================================================================= -->
 
@@ -330,6 +295,7 @@
         </table>
 
         <div id="divisionMsg"></div>  <!-- code insert ending query 10-->
+         </div>
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
     <script src="scripts.js"></script>
