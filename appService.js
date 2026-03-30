@@ -339,8 +339,8 @@ async function countRecipesByDietitian() {
     return await withOracleDB(async (connection) => {
         const sql = `
         SELECT r.dietitian_id, d.name, COUNT(r.recipe_id) 
-        FROM Recipe r
-        JOIN Dietitian d ON r.dietitian_id = d.dietitian_id
+        FROM Recipe r, Dietitian d
+        WHERE r.dietitian_id = d.dietitian_id
         GROUP BY r.dietitian_id, d.name
     `;
         const result = await connection.execute(sql);
@@ -357,8 +357,8 @@ async function getFastestDietitian() {
     return await withOracleDB(async (connection) => {
         const sql = `
             SELECT d.name, AVG(r.cookTime) AS avg_cook_time
-            FROM Dietitian d
-            JOIN Recipe r ON d.dietitian_id = r.dietitian_id
+            FROM Dietitian d, Recipe r
+            WHERE d.dietitian_id = r.dietitian_id
             GROUP BY d.dietitian_id, d.name
             HAVING AVG(r.cookTime) <= ALL (
                 SELECT AVG(cookTime)
