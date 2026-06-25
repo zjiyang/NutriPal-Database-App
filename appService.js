@@ -77,11 +77,8 @@ async function testOracleConnection() {
 }
 
 
-//delete 6
-
-
 // ==========================================================
-// 🚀 JIYANG'S SECTION: 
+// JIYANG'S SECTION: Recipe insert, update, and selection queries
 // ==========================================================
 
 // Insert
@@ -284,7 +281,7 @@ async function searchRecipes(conditions) {
 
 
 // ==========================================================
-// 🎨 DALI'S SECTION: 
+// DALI'S SECTION: Ingredient projection, delete, and aggregation queries
 // ==========================================================
 // Query 4: Dynamic Projection 
 async function getDynamicIngredients(columns) {
@@ -375,7 +372,7 @@ async function getFastestDietitian() {
 }
 
 // ==========================================================
-// 🧠 ESTHER'S SECTION: 
+// ESTHER'S SECTION: Nutrient search, aggregation, and division queries
 // ==========================================================
 
 async function searchIngredientByNutrient(nutrientName) {
@@ -449,11 +446,10 @@ async function findCommonIngredientsInAllBeverages() {
 }
 
 // ==========================================================
-// 📦 MODULE EXPORTS (大家把写好的函数名字统加到这里导出)
+// MODULE EXPORTS
 // ==========================================================
 module.exports = {
     testOracleConnection,
-    //delete 7
 
     // --- Jiyang's Exports ---
     checkDietitianExists,   // Insert

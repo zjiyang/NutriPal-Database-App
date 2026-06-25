@@ -36,15 +36,12 @@ async function checkDbConnection() {
     });
 }
 
-//delete 2
-
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
 window.onload = function() {
     checkDbConnection();
-    // delete 4
-  
+
     //Esther
     document.getElementById("searchByNutrient").addEventListener("submit", searchByNutrient);//Esther added
     document.getElementById("aggregationSearch").addEventListener("submit", aggregationSearch); //Aggregtion with having
@@ -107,11 +104,8 @@ window.onload = function() {
 
 };
 
-//delete 3
-
-
 // ==========================================================
-// 🚀 JIYANG'S SECTION
+// JIYANG'S SECTION
 // ==========================================================
 
 // Insert
@@ -608,7 +602,7 @@ async function searchRecipes() {
 
 
 // ==========================================================
-// 🎨 DALI'S SECTION
+// DALI'S SECTION
 // ==========================================================
 
 // Query 4: Projection
@@ -854,7 +848,7 @@ async function findFastestDietitian() {
 }
 
 // ==========================================================
-// 🧠 ESTHER'S SECTION
+// ESTHER'S SECTION
 // ==========================================================
 async function searchByNutrient(event) {
     event.preventDefault();
@@ -891,7 +885,7 @@ async function searchByNutrient(event) {
     }
 }
 
-// Query 9：Aggreagation with having
+// Query 9: Aggregation with having
 // This query finds ingredients that contain a high amount of a specific nutrient
 // User inputs: nutrient name and minimum threshold
 async function aggregationSearch(event) {

@@ -5,25 +5,19 @@
     <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
-    <link rel="stylesheet" href="styles.css">  
+    <link rel="stylesheet" href="styles.css">
 
     <title>NutriPal Database Application</title> 
 </head>
 <body>
     <!-- ===================================================================================== -->
-    <!-- Display the current status of the database connection. 
-         !!HERE TO HELP U DEBUGGING, NOT REQUIRED IN YOUR OWN PROJECT!!
-         -->
-    <h1>Database Connection Status: 
+    <!-- Displays the current status of the database connection, kept for debugging. -->
+    <h1>Database Connection Status:
         <!-- An in-line placeholder to display connection status. -->
         <span id="dbStatus"> </span>
         <!-- A loading GIF, will be hided once get the status. -->
         <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
     </h1>
-
-    <!-- delete 1-->
-
 
     <div id="jiyang-section">
         <h2>Recipe Management (Jiyang)</h2>
@@ -242,7 +236,7 @@
     <br><hr><br> 
 
     <div id="esther-section">
-        <h2>Advanced Nutrition Analysis (Esther)</h2> <!-- code insert beginning -->
+        <h2>Advanced Nutrition Analysis (Esther)</h2>
 
         <h3>Find Ingredients by Nutrient</h3>
         <form id="searchByNutrient">
@@ -261,11 +255,11 @@
             <tbody></tbody>
         </table>
 
-        <div id="nutrientResultMsg"></div> <!-- code insert ending -->
+        <div id="nutrientResultMsg"></div>
 
-        <br><hr><br> <!-- ========================================================================= -->
+        <br><hr><br>
 
-        <h3>High Nutrient Ingredients (Aggregation)</h3> <!-- code insert beginning query 9 -->
+        <h3>High Nutrient Ingredients (Aggregation)</h3>
 
         <p>
             This feature allows you to find ingredients that contain a high amount of a specific nutrient. 
@@ -289,11 +283,11 @@
             <tbody></tbody>
         </table>
 
-        <div id="aggMsg"></div>  <!-- code insert ending query 9-->
-    
-        <br><hr><br> <!-- ========================================================================= -->
+        <div id="aggMsg"></div>
 
-        <h3>Common Ingredients in All Beverages (Division)</h3>  <!-- code insert beginning query 10 -->
+        <br><hr><br>
+
+        <h3>Common Ingredients in All Beverages (Division)</h3>
         <p>Click the button below to find ingredients that appear in every beverage recipe.</p>
 
         <form id="divisionQueryForm">
@@ -309,8 +303,8 @@
             <tbody></tbody>
         </table>
 
-        <div id="divisionMsg"></div>  <!-- code insert ending query 10-->
-         </div>
+        <div id="divisionMsg"></div>
+    </div>
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
     <script src="scripts.js"></script>

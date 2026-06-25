@@ -15,10 +15,8 @@ router.get('/check-db-connection', async (req, res) => {
     }
 });
 
-//delete 5
-
 // ==========================================================
-// 🚀 JIYANG'S SECTION: Recipe Management & Filtering Routes
+// JIYANG'S SECTION: Recipe Management & Filtering Routes
 // ==========================================================
 
 //Insert
@@ -115,7 +113,7 @@ router.post('/search-recipes', async (req, res) => {
 
 
 // ==========================================================
-// 🎨 DALI'S SECTION: Ingredient & Staff Statistics Routes
+// DALI'S SECTION: Ingredient & Staff Statistics Routes
 // ==========================================================
 
 // Query 4: Projection - Dynamic Ingredient Columns
@@ -183,7 +181,7 @@ router.get('/api/dali/dietitian/fastest', async (req, res) => {
 });
 
 // ==========================================================
-// 🧠 ESTHER'S SECTION: Advanced Nutrition Analysis Routes
+// ESTHER'S SECTION: Advanced Nutrition Analysis Routes
 // ==========================================================
 router.post('/search-ingredient-by-nutrient', async (req, res) => {
     const { nutrient } = req.body;
@@ -219,5 +217,4 @@ router.get('/division-common-beverages', async (req, res) => {
     }
 });
 
-//default last sentence
 module.exports = router;
